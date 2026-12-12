@@ -10,12 +10,16 @@ AeroGuide is a final-year Computer Engineering project for step-by-step airport 
 | --- | --- |
 | Frontend | React with Vite |
 | Styling | Tailwind CSS |
+| Indoor map | Leaflet with CRS.Simple and SVG rendering, bundled locally |
 | Backend | Python with FastAPI, served by Uvicorn |
 | Database | SQLite with SQLAlchemy ORM |
 | Version control | Git |
 
 ## Permanent rules
 
+- Build the frontend desktop-first for a Windows laptop and Chrome on localhost, with responsive mobile layouts. Keep manual navigation independent of GPS and external services.
+- Organize frontend UI in `frontend/src/components/` and `frontend/src/pages/`, and API and location helpers in `frontend/src/services/`. Keep map components and coordinate utilities together under `frontend/src/components/map/`.
+- Chunk 4 Phase B Run 1 opens the guest navigation workspace directly. Authentication is approved for Run 2 and starts only after the explicit instruction "start login". Guest navigation must remain available when accounts are added.
 - Read AGENTS.md and PROGRESS.md before starting each future development phase. Preserve existing rules and progress history.
 - Work on one approved task at a time. Obtain explicit instructions before moving to the next chunk and approval before making major architecture changes.
 - Use modular code and meaningful names. Keep browser rendering, API routes and database access separate. Reuse working implementations and avoid duplicate files, configurations and unnecessary dependencies.

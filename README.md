@@ -1,13 +1,14 @@
 # AeroGuide
 
-AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The landing page checks its connection to the API. The backend now serves a SQLite airport catalog and navigation graph for the Mumbai Terminal 2 demonstration.
+AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The desktop-first guest workspace connects to the local API and displays the Mumbai Terminal 2 demonstration as an interactive indoor map.
 
-The backend can calculate routes and generate instructions for the demonstration graph. Interactive maps, a route-selection interface, and other passenger features are planned for later chunks. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
+Guests can select locations, calculate a route, and follow step-by-step directions on the map. Authentication is approved for a separate run and awaits the explicit instruction "start login". See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
 
 ## Stack and prerequisites
 
 - React displays the page. Vite runs the frontend development server and builds the finished files.
 - Tailwind CSS supplies styling utilities.
+- Leaflet renders a local SVG schematic using CRS.Simple. The map uses no online tiles or external assets.
 - FastAPI defines the HTTP endpoint. Uvicorn runs the FastAPI server.
 - SQLite stores data in a local file. Python already includes SQLite. SQLAlchemy manages database connections.
 - Git tracks changes locally.
@@ -37,23 +38,33 @@ npm.cmd ci --cache ..\.npm-cache
 In a terminal opened at the AeroGuide root, start the backend.
 
 ```powershell
-Set-Location backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+Set-Location "C:\Users\ayush\Videos\AeroGuide\backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 In a second terminal opened at the AeroGuide root, start the frontend.
 
 ```powershell
 $env:Path = 'C:\Program Files\nodejs;' + $env:Path
-Set-Location frontend
-npm.cmd run dev
+Set-Location "C:\Users\ayush\Videos\AeroGuide\frontend"
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-- [Landing page](http://127.0.0.1:5173/) should display **AeroGuide** and **API connected** when the backend responds.
+- [Guest navigation workspace](http://127.0.0.1:5173/) should display **AeroGuide** and **API connected** when the backend responds.
 - [Health check](http://127.0.0.1:8000/api/health) should return HTTP 200 with `{"status":"ok","database":"connected"}`.
 - [Interactive API documentation](http://127.0.0.1:8000/docs) is available while the backend runs.
 
 From `frontend`, run `npm.cmd run build` to create the production files under `dist/`. Stop the development server before running `npm.cmd run preview`, which uses the same local port.
+
+### Laptop demonstration
+
+1. Open the workspace in Chrome. Select Mumbai Airport, Terminal 2, and Level 4 if the sole available options have not already been selected.
+2. In **Plan a route**, set **Passenger Entrance A** as the start and **Demo Boarding Gate A** as the destination. Use the search fields or a map marker’s **Set as start** or **Set as destination** actions.
+3. Select **Eligible departing passenger** and **Find route**. Gate A is in the screened zone. The map shows the directed route and **5 min 40 sec** of estimated travel time.
+4. Use **Next step** to highlight the walk and simulated screening segments. Try **Fit floor**, **Reset map**, or zoom and pan. On a touch viewport, enable **Explore map** to pan and pinch, then disable it to scroll the page normally.
+5. **Use current location** explains the missing indoor calibration and points to manual selection without prompting for GPS. Passenger settings simulate academic access rules and do not confer airport clearance.
+
+After installing dependencies, both servers and the map run locally without external network access. The two loopback URLs refer to the laptop. Chrome mobile emulation can exercise the responsive layout without exposing a development server to a phone or the local network.
 
 ## Demonstration dataset
 
@@ -151,11 +162,14 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
+From `frontend`, run `node --test tests/navigation.test.js` for coordinate, floor ownership, and location fallback tests. The browser smoke test uses Chrome DevTools Protocol with an isolated Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures.
+
 ## Folder structure
 
 | Path | Contents |
 | --- | --- |
-| `frontend/src/` | React landing page, entry point and Tailwind stylesheet |
+| `frontend/src/` | Guest workspace, selectors, Leaflet map, directions, API and location services, and Tailwind stylesheet |
+| `frontend/tests/` | Navigation unit tests and the Chrome smoke test |
 | `frontend/index.html`, `frontend/vite.config.js`, `frontend/package.json`, `frontend/package-lock.json` | HTML entry point, tool configuration and frontend dependency versions |
 | `backend/app/` | FastAPI entry point and SQLAlchemy database connection |
 | `backend/app/models/`, `backend/app/services/`, `backend/app/routers/` | Database models, startup seed service, and read-only airport endpoints |

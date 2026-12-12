@@ -36,6 +36,16 @@ Fastest routing sums estimates in seconds. Step-free routing applies the same ac
 
 The engine follows supported connections across floors and handles disconnected terminals without inventing transfers. Isolated fictional fixtures verify airport separation, directed inter-floor routing, and step-free elevator selection. The API accepts node IDs for manual routing today. A future frontend can resolve and confirm a current-location node before requesting a route. The Mumbai demonstration has one modeled floor and no reliable geographic calibration, edge distances, or known step-free edge status. See [README.md](README.md) for the API example and test command.
 
+## Implemented in Chunk 4, Phase B Run 1
+
+The frontend opens the guest navigation workspace directly. On desktop it places the planner, indoor map, and directions side by side. Mobile stacks them and offers an opt-in Explore Map mode for touch gestures. Authentication is independent of route planning and is deferred until the explicit instruction "start login".
+
+React owns the catalog selections, route draft, and selected instruction. The API service uses the existing localhost endpoints. Abort controllers and route request identity checks keep superseded responses from replacing the current view. A change of airport or terminal clears incompatible route inputs. Viewing another floor within an itinerary retains the route. The backend remains authoritative for route calculation and academic screening rules.
+
+Leaflet renders the graph as local SVG vector layers using CRS.Simple. The shared normalized-coordinate transform is `[600 × (1 − y), 1000 × x]` on a 1000 × 600 illustrative plane. Separate SVG layers show the graph, route, and selected instruction. A cross-floor edge is represented by a landing on each relevant floor. The map observes container size changes and removes its instance and listeners on unmount.
+
+The route panel uses the response’s inclusive edge ranges and node indexes to synchronize manual step selection with the map. The current BOM graph has one floor, no measured distances, and unknown edge accessibility. The location adapter checks for calibration and a verified resolver before using browser geolocation. BOM falls back to manual selection before a permission prompt.
+
 ## Planned work
 
-Chunks 4–9 cover airport selection, indoor maps, the navigation interface, facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers the PWA, final testing and deployment. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.
+Chunk 4 Run 2 covers account authentication and its verification. Chunks 5–9 cover facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers the PWA, final testing and deployment. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.

@@ -9,7 +9,7 @@
 | 1.5 | Connect frontend and backend, verify and commit | Completed |
 | 2 | SQLite database, SQLAlchemy models and sample airport data | Completed. Mumbai demonstration dataset, read-only API, and mandatory reachability and security tests passed. |
 | 3 | Dijkstra routing engine and tests | Completed locally. Phase C verification passed. |
-| 4 | Airport selection, interactive indoor maps and step-by-step directions | Pending |
+| 4 | Airport selection, interactive indoor maps and step-by-step directions | Phase B Run 1 complete locally. Run 2 authentication and Phase C remain pending. |
 | 5 | Nearest facility finder | Pending |
 | 6 | Airport procedures, emergency contacts, support and feedback | Pending |
 | 7 | Ticket and boarding pass scanner | Pending |
@@ -135,3 +135,24 @@ Estimated gate times from the final rerun, in seconds:
 **Local status and limitations.** Chunk 3 passed final verification. Task 1.2 remains deferred and Chunk 4 has not started. The Mumbai graph is an illustrative single-floor demonstration with no production screened-exit transition. Reset behavior is covered by an isolated policy fixture. Eligibility and screening remain simulated. The exact Phase A completion date is unconfirmed. Additional expenditure was ₹0.
 
 **Estimated overall effort completed is about 20%.** This revises the approximate 15% estimate after Chunk 2 by roughly five percentage points for the routing engine, route API, instruction generation, and their verification. Interactive maps, passenger interfaces, later integrations, and deployment still account for most of the remaining effort. The estimate is a planning judgment independent of chunk or test counts.
+
+## Chunk 4 work log
+
+### Phase A — approved frontend and indoor map design
+
+Phase A covered design only. The approved design uses a desktop-first workspace and Leaflet with CRS.Simple and SVG. The exact Phase A completion date is unconfirmed.
+
+### 13 December 2026 — Phase B Run 1
+
+| Milestone | Result |
+| --- | --- |
+| 4.2–4.3 | Completed the guest workspace, dynamic airport/terminal/floor selectors, and locally bundled Leaflet 1.9.4 schematic. Verified automatic selection in the singleton catalog case. |
+| 4.4–4.5 | Completed manual route planning, preferences, passenger simulation, current-location fallback, route lines and segment-linked directions. Live BOM routes returned 340 estimated seconds from Entrance A to Gate A, 340 from Entrance B to Gate F, and 15 from Entrance A to Landside West. Ineligible gate routing, unsupported preferences, zero-edge routes, and swapped endpoints behaved as expected. |
+| 4.6 | Headless Chrome passed at desktop 1366 × 768 and 1920 × 1080, and mobile emulation 360 × 800 and 390 × 844. Verified map controls, desktop mouse and keyboard interaction, touch pan and pinch, floor switching, delayed-response rejection, and route retention across the fictional multi-floor itinerary. No physical mobile device was tested. |
+| 4.7 navigation verification | All 56 backend tests and 7 frontend unit tests passed with no failures or skips. Live Chrome verified the workspace and routing with non-loopback requests blocked, and the Vite production build passed with local Leaflet JavaScript, CSS and embedded assets. Temporary SQLite data and a temporary browser profile were used. The project database and BOM dataset checksums and timestamps remained unchanged. |
+
+**User verification.** The user manually tested AeroGuide on their Windows laptop and confirmed that navigation worked satisfactorily and that the design was minimal.
+
+The Mumbai schematic remains illustrative and covers Terminal 2, Level 4 only. Reliable indoor calibration and distance optimization remain unavailable. The demo does not request GPS for the uncalibrated floor. The 99 BOM edges still have unknown step-free status.
+
+**Run order.** Run 1 completed milestones 4.2–4.6 and the navigation-related parts of 4.7. Run 2 covers approved but pending milestone 4.1 authentication and the remaining authentication-related 4.7 verification. It starts only on the explicit instruction "start login". Phase C and Chunk 5 remain pending. Task 1.2 is deferred. Additional expenditure was ₹0. The official approximate overall effort estimate remains 20%.
