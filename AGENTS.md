@@ -1,0 +1,27 @@
+# AeroGuide Development Guidelines
+
+## Project scope
+
+AeroGuide is a final-year Computer Engineering project for step-by-step airport navigation and passenger assistance, including airport-specific emergency information. The approved 10-chunk roadmap is in PROGRESS.md. Chunk 1 covers the project foundation. Baggage tracking and plane spotting are future scope and require explicit approval.
+
+## Approved stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React with Vite |
+| Styling | Tailwind CSS |
+| Backend | Python with FastAPI, served by Uvicorn |
+| Database | SQLite with SQLAlchemy ORM |
+| Version control | Git |
+
+## Permanent rules
+
+- Read AGENTS.md and PROGRESS.md before starting each future development phase. Preserve existing rules and progress history.
+- Work on one approved task at a time. Obtain explicit instructions before moving to the next chunk and approval before making major architecture changes.
+- Use modular code and meaningful names. Keep browser rendering, API routes and database access separate. Reuse working implementations and avoid duplicate files, configurations and unnecessary dependencies.
+- Test each implemented feature before marking it complete. Include tests for routing, ticket parsing and API functionality when working on those areas. Update PROGRESS.md after each task with verification, blockers, expenditure and the basis for any revised estimate.
+- Document important decisions and dependencies in beginner-friendly language. Provide exact commands for setup, verification and troubleshooting.
+- Confirm unclear requirements. Clearly label sample airport data and never fabricate real airport information. Use verified sources for real airport layouts, emergency contacts and flight information.
+- Keep additional spending at ₹0. Use free and open-source dependencies and maintain compatibility with free deployment options. Do not use paid services, mandatory payment details or paid trials.
+- Never commit secrets or `.env` files. Keep secrets out of code and logs. Do not permanently store boarding passes or log passenger details.
+- Get approval before destructive or system-wide changes. GitHub repository creation is deferred. Keep Chunk 1 Git work local and leave deployment for Chunk 10.
