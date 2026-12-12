@@ -1,0 +1,1905 @@
+{
+  "airports": [
+    {
+      "id": "bom",
+      "name": "Chhatrapati Shivaji Maharaj International Airport",
+      "iata_code": "BOM",
+      "is_sample": false,
+      "identity_source_url": "https://csmia-mumbai.adaniairports.com/en/",
+      "identity_verified_on": "2026-12-13"
+    }
+  ],
+  "terminals": [
+    {
+      "id": "bom-t2",
+      "airport_id": "bom",
+      "code": "T2",
+      "name": "Terminal 2"
+    }
+  ],
+  "floors": [
+    {
+      "id": "bom-t2-l4",
+      "airport_id": "bom",
+      "terminal_id": "bom-t2",
+      "level": 4,
+      "label": "BOM Terminal 2 — academic demonstration, illustrative and not to scale.",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk"
+    }
+  ],
+  "facility_categories": [
+    {
+      "id": "entrance",
+      "name": "Entrance"
+    },
+    {
+      "id": "exit",
+      "name": "Exit"
+    },
+    {
+      "id": "check-in",
+      "name": "Check-in counter"
+    },
+    {
+      "id": "security-checkpoint",
+      "name": "Security checkpoint"
+    },
+    {
+      "id": "boarding-gate",
+      "name": "Boarding gate"
+    },
+    {
+      "id": "washroom-men",
+      "name": "Men's washroom"
+    },
+    {
+      "id": "washroom-women",
+      "name": "Women's washroom"
+    },
+    {
+      "id": "washroom-accessible",
+      "name": "Accessible washroom"
+    },
+    {
+      "id": "cafe",
+      "name": "Cafe"
+    },
+    {
+      "id": "restaurant",
+      "name": "Restaurant"
+    },
+    {
+      "id": "food-court",
+      "name": "Food court"
+    },
+    {
+      "id": "bookshop",
+      "name": "Bookshop"
+    },
+    {
+      "id": "retail",
+      "name": "Retail store"
+    },
+    {
+      "id": "duty-free",
+      "name": "Duty-free shop"
+    },
+    {
+      "id": "charging",
+      "name": "Charging station"
+    },
+    {
+      "id": "drinking-water",
+      "name": "Drinking water station"
+    },
+    {
+      "id": "lounge",
+      "name": "Lounge"
+    },
+    {
+      "id": "seating",
+      "name": "Seating area"
+    },
+    {
+      "id": "baby-care",
+      "name": "Baby care room"
+    },
+    {
+      "id": "information",
+      "name": "Information desk"
+    },
+    {
+      "id": "lost-and-found",
+      "name": "Lost-and-found counter"
+    },
+    {
+      "id": "first-aid",
+      "name": "First-aid centre"
+    },
+    {
+      "id": "pharmacy",
+      "name": "Pharmacy"
+    },
+    {
+      "id": "atm",
+      "name": "ATM"
+    },
+    {
+      "id": "currency-exchange",
+      "name": "Currency exchange counter"
+    },
+    {
+      "id": "elevator",
+      "name": "Elevator"
+    },
+    {
+      "id": "escalator",
+      "name": "Escalator"
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs"
+    }
+  ],
+  "navigation_nodes": [
+    {
+      "id": "bom-t2-l4-demo-landside-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Landside West",
+      "x": 0.08,
+      "y": 0.5,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-entrance-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Passenger Entrance A",
+      "x": 0.055,
+      "y": 0.2,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-information-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Information Desk A",
+      "x": 0.105,
+      "y": 0.33,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-seating-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Seating Area A",
+      "x": 0.055,
+      "y": 0.67,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-cafe-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Cafe A",
+      "x": 0.105,
+      "y": 0.8,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Landside Centre",
+      "x": 0.17,
+      "y": 0.5,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-entrance-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Passenger Entrance B",
+      "x": 0.145,
+      "y": 0.2,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-exit-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Passenger Exit A",
+      "x": 0.195,
+      "y": 0.33,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-charging-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Charging Station A",
+      "x": 0.145,
+      "y": 0.67,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-atm-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "ATM A",
+      "x": 0.195,
+      "y": 0.8,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Landside Check In",
+      "x": 0.26,
+      "y": 0.5,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-check-in-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Check-in Counter A",
+      "x": 0.235,
+      "y": 0.2,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-check-in-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Check-in Counter B",
+      "x": 0.285,
+      "y": 0.33,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-men-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Men's Washroom A",
+      "x": 0.235,
+      "y": 0.67,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-women-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Women's Washroom A",
+      "x": 0.285,
+      "y": 0.8,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Landside Services",
+      "x": 0.35,
+      "y": 0.5,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-accessible-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Accessible Washroom A",
+      "x": 0.325,
+      "y": 0.2,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-lost-and-found-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Lost-and-Found Counter A",
+      "x": 0.375,
+      "y": 0.33,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-currency-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Currency Exchange Counter A",
+      "x": 0.325,
+      "y": 0.67,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-first-aid-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "First-aid Centre A",
+      "x": 0.375,
+      "y": 0.8,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Landside East",
+      "x": 0.44,
+      "y": 0.5,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Security Checkpoint A",
+      "x": 0.415,
+      "y": 0.2,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Security Checkpoint B",
+      "x": 0.465,
+      "y": 0.33,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-pharmacy-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Pharmacy A",
+      "x": 0.415,
+      "y": 0.67,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-elevator-landing",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Elevator Landing",
+      "x": 0.465,
+      "y": 0.8,
+      "access_zone": "landside"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Screened Entry",
+      "x": 0.56,
+      "y": 0.5,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-duty-free-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Duty-free Shop A",
+      "x": 0.535,
+      "y": 0.2,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-bookshop-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Bookshop A",
+      "x": 0.585,
+      "y": 0.33,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-water-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Drinking Water Station A",
+      "x": 0.535,
+      "y": 0.67,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-escalator-landing",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Escalator Landing",
+      "x": 0.585,
+      "y": 0.8,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Screened Retail",
+      "x": 0.65,
+      "y": 0.5,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-retail-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Retail Store A",
+      "x": 0.625,
+      "y": 0.2,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-restaurant-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Restaurant A",
+      "x": 0.675,
+      "y": 0.33,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-food-court-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Food Court A",
+      "x": 0.625,
+      "y": 0.67,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-stairs-landing",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Stair Landing",
+      "x": 0.675,
+      "y": 0.8,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Screened Services",
+      "x": 0.74,
+      "y": 0.5,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-men-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Men's Washroom B",
+      "x": 0.715,
+      "y": 0.2,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-women-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Women's Washroom B",
+      "x": 0.765,
+      "y": 0.33,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-accessible-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Accessible Washroom B",
+      "x": 0.715,
+      "y": 0.67,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-baby-care-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Baby Care Room A",
+      "x": 0.765,
+      "y": 0.8,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Screened Gates West",
+      "x": 0.83,
+      "y": 0.5,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate A",
+      "x": 0.805,
+      "y": 0.2,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-b",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate B",
+      "x": 0.855,
+      "y": 0.33,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-c",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate C",
+      "x": 0.805,
+      "y": 0.67,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-charging-east",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Charging Station B",
+      "x": 0.855,
+      "y": 0.8,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-lounge-a",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Lounge A",
+      "x": 0.83,
+      "y": 0.92,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Screened Gates East",
+      "x": 0.92,
+      "y": 0.5,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-d",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate D",
+      "x": 0.895,
+      "y": 0.2,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-e",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate E",
+      "x": 0.945,
+      "y": 0.33,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-f",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Demo Boarding Gate F",
+      "x": 0.895,
+      "y": 0.67,
+      "access_zone": "screened"
+    },
+    {
+      "id": "bom-t2-l4-demo-seating-east",
+      "airport_id": "bom",
+      "floor_id": "bom-t2-l4",
+      "label": "Seating Area B",
+      "x": 0.945,
+      "y": 0.8,
+      "access_zone": "screened"
+    }
+  ],
+  "navigation_edges": [
+    {
+      "id": "bom-t2-l4-demo-landside-west-to-entrance-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-west",
+      "to_node_id": "bom-t2-l4-demo-entrance-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-entrance-a-to-landside-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-entrance-a",
+      "to_node_id": "bom-t2-l4-demo-landside-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-west-to-information-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-west",
+      "to_node_id": "bom-t2-l4-demo-information-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-information-west-to-landside-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-information-west",
+      "to_node_id": "bom-t2-l4-demo-landside-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-west-to-seating-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-west",
+      "to_node_id": "bom-t2-l4-demo-seating-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-seating-west-to-landside-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-seating-west",
+      "to_node_id": "bom-t2-l4-demo-landside-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-west-to-cafe-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-west",
+      "to_node_id": "bom-t2-l4-demo-cafe-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-cafe-west-to-landside-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-cafe-west",
+      "to_node_id": "bom-t2-l4-demo-landside-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-west-to-landside-centre",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-west",
+      "to_node_id": "bom-t2-l4-demo-landside-centre",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-landside-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-landside-west",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-entrance-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-entrance-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-entrance-b-to-landside-centre",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-entrance-b",
+      "to_node_id": "bom-t2-l4-demo-landside-centre",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-exit-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-exit-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-charging-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-charging-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-charging-west-to-landside-centre",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-charging-west",
+      "to_node_id": "bom-t2-l4-demo-landside-centre",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-atm-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-atm-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-atm-a-to-landside-centre",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-atm-a",
+      "to_node_id": "bom-t2-l4-demo-landside-centre",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-centre-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-centre",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-landside-centre",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-landside-centre",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-check-in-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-check-in-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-check-in-a-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-check-in-a",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-check-in-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-check-in-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-check-in-b-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-check-in-b",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-washroom-men-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-washroom-men-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-men-a-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-men-a",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-washroom-women-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-washroom-women-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-women-a-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-women-a",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-check-in-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-check-in",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-landside-check-in",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-landside-check-in",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-washroom-accessible-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-washroom-accessible-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-accessible-a-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-accessible-a",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-lost-and-found-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-lost-and-found-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-lost-and-found-a-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-lost-and-found-a",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-currency-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-currency-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-currency-a-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-currency-a",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-first-aid-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-first-aid-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-first-aid-a-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-first-aid-a",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-services-to-landside-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-services",
+      "to_node_id": "bom-t2-l4-demo-landside-east",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east-to-landside-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-east",
+      "to_node_id": "bom-t2-l4-demo-landside-services",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east-to-security-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-east",
+      "to_node_id": "bom-t2-l4-demo-security-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-a-to-landside-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-security-a",
+      "to_node_id": "bom-t2-l4-demo-landside-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east-to-security-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-east",
+      "to_node_id": "bom-t2-l4-demo-security-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-b-to-landside-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-security-b",
+      "to_node_id": "bom-t2-l4-demo-landside-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east-to-pharmacy-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-east",
+      "to_node_id": "bom-t2-l4-demo-pharmacy-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-pharmacy-a-to-landside-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-pharmacy-a",
+      "to_node_id": "bom-t2-l4-demo-landside-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-landside-east-to-elevator-landing",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-landside-east",
+      "to_node_id": "bom-t2-l4-demo-elevator-landing",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-elevator-landing-to-landside-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-elevator-landing",
+      "to_node_id": "bom-t2-l4-demo-landside-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry-to-duty-free-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-entry",
+      "to_node_id": "bom-t2-l4-demo-duty-free-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-duty-free-a-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-duty-free-a",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry-to-bookshop-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-entry",
+      "to_node_id": "bom-t2-l4-demo-bookshop-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-bookshop-a-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-bookshop-a",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry-to-water-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-entry",
+      "to_node_id": "bom-t2-l4-demo-water-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-water-a-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-water-a",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry-to-escalator-landing",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-entry",
+      "to_node_id": "bom-t2-l4-demo-escalator-landing",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-escalator-landing-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-escalator-landing",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-entry-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-entry",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-retail-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-retail-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-retail-a-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-retail-a",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-restaurant-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-restaurant-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-restaurant-a-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-restaurant-a",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-food-court-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-food-court-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-food-court-a-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-food-court-a",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-stairs-landing",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-stairs-landing",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-stairs-landing-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-stairs-landing",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-retail-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-retail",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-screened-retail",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-screened-retail",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-washroom-men-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-washroom-men-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-men-b-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-men-b",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-washroom-women-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-washroom-women-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-women-b-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-women-b",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-washroom-accessible-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-washroom-accessible-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-washroom-accessible-b-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-washroom-accessible-b",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-baby-care-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-baby-care-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-baby-care-a-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-baby-care-a",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-services-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-services",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-screened-services",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-screened-services",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-gate-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-gate-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-a-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-a",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-gate-b",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-gate-b",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-b-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-b",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-gate-c",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-gate-c",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-c-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-c",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-charging-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-charging-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-charging-east-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-charging-east",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-lounge-a",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-lounge-a",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-lounge-a-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-lounge-a",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-west-to-screened-gates-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east-to-screened-gates-west",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-west",
+      "kind": "walk",
+      "cost_seconds": 25,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east-to-gate-d",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "to_node_id": "bom-t2-l4-demo-gate-d",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-d-to-screened-gates-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-d",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east-to-gate-e",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "to_node_id": "bom-t2-l4-demo-gate-e",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-e-to-screened-gates-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-e",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east-to-gate-f",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "to_node_id": "bom-t2-l4-demo-gate-f",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-gate-f-to-screened-gates-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-gate-f",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-screened-gates-east-to-seating-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "to_node_id": "bom-t2-l4-demo-seating-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-seating-east-to-screened-gates-east",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-seating-east",
+      "to_node_id": "bom-t2-l4-demo-screened-gates-east",
+      "kind": "walk",
+      "cost_seconds": 15,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-a-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-security-a",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "checkpoint",
+      "cost_seconds": 120,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-security-b-to-screened-entry",
+      "airport_id": "bom",
+      "from_node_id": "bom-t2-l4-demo-security-b",
+      "to_node_id": "bom-t2-l4-demo-screened-entry",
+      "kind": "checkpoint",
+      "cost_seconds": 120,
+      "step_free_status": "unknown",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "bom-t2-l4-demo-facility-entrance-a",
+      "node_id": "bom-t2-l4-demo-entrance-a",
+      "category_id": "entrance",
+      "name": "Passenger Entrance A",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-information-west",
+      "node_id": "bom-t2-l4-demo-information-west",
+      "category_id": "information",
+      "name": "Information Desk A",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-seating-west",
+      "node_id": "bom-t2-l4-demo-seating-west",
+      "category_id": "seating",
+      "name": "Seating Area A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-cafe-west",
+      "node_id": "bom-t2-l4-demo-cafe-west",
+      "category_id": "cafe",
+      "name": "Cafe A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-entrance-b",
+      "node_id": "bom-t2-l4-demo-entrance-b",
+      "category_id": "entrance",
+      "name": "Passenger Entrance B",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-exit-a",
+      "node_id": "bom-t2-l4-demo-exit-a",
+      "category_id": "exit",
+      "name": "Passenger Exit A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-charging-west",
+      "node_id": "bom-t2-l4-demo-charging-west",
+      "category_id": "charging",
+      "name": "Charging Station A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-atm-a",
+      "node_id": "bom-t2-l4-demo-atm-a",
+      "category_id": "atm",
+      "name": "ATM A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-check-in-a",
+      "node_id": "bom-t2-l4-demo-check-in-a",
+      "category_id": "check-in",
+      "name": "Check-in Counter A",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-check-in-b",
+      "node_id": "bom-t2-l4-demo-check-in-b",
+      "category_id": "check-in",
+      "name": "Check-in Counter B",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-men-a",
+      "node_id": "bom-t2-l4-demo-washroom-men-a",
+      "category_id": "washroom-men",
+      "name": "Men's Washroom A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-women-a",
+      "node_id": "bom-t2-l4-demo-washroom-women-a",
+      "category_id": "washroom-women",
+      "name": "Women's Washroom A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-accessible-a",
+      "node_id": "bom-t2-l4-demo-washroom-accessible-a",
+      "category_id": "washroom-accessible",
+      "name": "Accessible Washroom A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-lost-and-found-a",
+      "node_id": "bom-t2-l4-demo-lost-and-found-a",
+      "category_id": "lost-and-found",
+      "name": "Lost-and-Found Counter A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-currency-a",
+      "node_id": "bom-t2-l4-demo-currency-a",
+      "category_id": "currency-exchange",
+      "name": "Currency Exchange Counter A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-first-aid-a",
+      "node_id": "bom-t2-l4-demo-first-aid-a",
+      "category_id": "first-aid",
+      "name": "First-aid Centre A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-security-a",
+      "node_id": "bom-t2-l4-demo-security-a",
+      "category_id": "security-checkpoint",
+      "name": "Security Checkpoint A",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-security-b",
+      "node_id": "bom-t2-l4-demo-security-b",
+      "category_id": "security-checkpoint",
+      "name": "Security Checkpoint B",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-pharmacy-a",
+      "node_id": "bom-t2-l4-demo-pharmacy-a",
+      "category_id": "pharmacy",
+      "name": "Pharmacy A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-elevator-landing",
+      "node_id": "bom-t2-l4-demo-elevator-landing",
+      "category_id": "elevator",
+      "name": "Elevator Landing",
+      "verification_status": "illustrative",
+      "description": "Illustrative landing on this level. No inter-floor route is modeled."
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-duty-free-a",
+      "node_id": "bom-t2-l4-demo-duty-free-a",
+      "category_id": "duty-free",
+      "name": "Duty-free Shop A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-bookshop-a",
+      "node_id": "bom-t2-l4-demo-bookshop-a",
+      "category_id": "bookshop",
+      "name": "Bookshop A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-water-a",
+      "node_id": "bom-t2-l4-demo-water-a",
+      "category_id": "drinking-water",
+      "name": "Drinking Water Station A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-escalator-landing",
+      "node_id": "bom-t2-l4-demo-escalator-landing",
+      "category_id": "escalator",
+      "name": "Escalator Landing",
+      "verification_status": "illustrative",
+      "description": "Illustrative landing on this level. No inter-floor route is modeled."
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-retail-a",
+      "node_id": "bom-t2-l4-demo-retail-a",
+      "category_id": "retail",
+      "name": "Retail Store A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-restaurant-a",
+      "node_id": "bom-t2-l4-demo-restaurant-a",
+      "category_id": "restaurant",
+      "name": "Restaurant A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-food-court-a",
+      "node_id": "bom-t2-l4-demo-food-court-a",
+      "category_id": "food-court",
+      "name": "Food Court A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-stairs-landing",
+      "node_id": "bom-t2-l4-demo-stairs-landing",
+      "category_id": "stairs",
+      "name": "Stair Landing",
+      "verification_status": "illustrative",
+      "description": "Illustrative landing on this level. No inter-floor route is modeled."
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-men-b",
+      "node_id": "bom-t2-l4-demo-washroom-men-b",
+      "category_id": "washroom-men",
+      "name": "Men's Washroom B",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-women-b",
+      "node_id": "bom-t2-l4-demo-washroom-women-b",
+      "category_id": "washroom-women",
+      "name": "Women's Washroom B",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-washroom-accessible-b",
+      "node_id": "bom-t2-l4-demo-washroom-accessible-b",
+      "category_id": "washroom-accessible",
+      "name": "Accessible Washroom B",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-baby-care-a",
+      "node_id": "bom-t2-l4-demo-baby-care-a",
+      "category_id": "baby-care",
+      "name": "Baby Care Room A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-a",
+      "node_id": "bom-t2-l4-demo-gate-a",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate A",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-b",
+      "node_id": "bom-t2-l4-demo-gate-b",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate B",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-c",
+      "node_id": "bom-t2-l4-demo-gate-c",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate C",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-charging-east",
+      "node_id": "bom-t2-l4-demo-charging-east",
+      "category_id": "charging",
+      "name": "Charging Station B",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-lounge-a",
+      "node_id": "bom-t2-l4-demo-lounge-a",
+      "category_id": "lounge",
+      "name": "Lounge A",
+      "verification_status": "illustrative"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-d",
+      "node_id": "bom-t2-l4-demo-gate-d",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate D",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-e",
+      "node_id": "bom-t2-l4-demo-gate-e",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate E",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-gate-f",
+      "node_id": "bom-t2-l4-demo-gate-f",
+      "category_id": "boarding-gate",
+      "name": "Demo Boarding Gate F",
+      "verification_status": "illustrative",
+      "source_url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/departure-guide"
+    },
+    {
+      "id": "bom-t2-l4-demo-facility-seating-east",
+      "node_id": "bom-t2-l4-demo-seating-east",
+      "category_id": "seating",
+      "name": "Seating Area B",
+      "verification_status": "illustrative"
+    }
+  ]
+}

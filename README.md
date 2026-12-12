@@ -1,8 +1,8 @@
 # AeroGuide
 
-AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The Chunk 1 foundation includes a styled landing page that checks whether the local API and SQLite connection can respond.
+AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The landing page checks its connection to the API. The backend now serves a SQLite airport catalog and navigation graph for the Mumbai Terminal 2 demonstration.
 
-The database schema, sample airport data, routing, maps and passenger features are planned for later chunks. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
+Routing, interactive maps, and passenger features are planned for later chunks. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
 
 ## Stack and prerequisites
 
@@ -55,6 +55,51 @@ npm.cmd run dev
 
 From `frontend`, run `npm.cmd run build` to create the production files under `dist/`. Stop the development server before running `npm.cmd run preview`, which uses the same local port.
 
+## Demonstration dataset
+
+**BOM Terminal 2 — academic demonstration, illustrative and not to scale.**
+
+The Mumbai demonstration covers Terminal 2, Level 4 only. The dataset contains one floor and has no inter-floor navigation routes. The elevator, escalator, and stair landings are modeled as points on that floor.
+
+The airport identity and Level 4 reference come from official airport information. The original schematic, routes, and facility positions are illustrative and not to scale. Walking distances are unverified, and travel times are illustrative estimates. Follow airport signage and staff instructions when travelling. [CSMIA airport site](https://csmia-mumbai.adaniairports.com/en/) · [Level 4 reference](https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk)
+
+The map uses relative schematic coordinates. Reliable indoor GPS calibration is unavailable for this demonstration, and the bundle leaves geographic coordinates and calibration empty.
+
+## Read-only API
+
+Open [the interactive API documentation](http://127.0.0.1:8000/docs) after starting the backend. The response includes verification information for maps, edges, and facilities, and access zones for graph and facility records.
+
+| GET request | Returns |
+| --- | --- |
+| `/api/airports` | Airports and stable airport IDs |
+| `/api/airports/{airport_id}/terminals` | Terminals in the airport |
+| `/api/airports/{airport_id}/terminals/{terminal_id}/floors` | Floors in the terminal |
+| Floor path + `/{floor_id}/navigation-nodes` | Passenger graph nodes on the floor |
+| Floor path + `/{floor_id}/navigation-edges` | Directed passenger edges starting or ending on the floor |
+| Floor path + `/{floor_id}/facilities` | Facilities with categories and destination nodes |
+
+In the last three rows, the floor path is the URL in the preceding floors row. Unknown IDs or IDs that belong to another parent return HTTP 404. Restricted nodes, their edges, and their facilities are omitted from these responses. Screened locations in this academic dataset are labeled separately.
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8000/api/airports'
+Invoke-RestMethod 'http://127.0.0.1:8000/api/airports/bom/terminals/bom-t2/floors/bom-t2-l4/facilities'
+```
+
+## Database initialization and recovery
+
+FastAPI creates missing tables in `backend/aeroguide.sqlite3` on startup and loads eligible missing records from the bundled datasets. All seed inserts use one transaction. A conflict rolls back that seed attempt. Restarts preserve compatible records and feedback. Insert-only seeding does not apply later edits to existing rows automatically.
+
+The database supports multiple airports, terminals, and floors. To add an airport later, place its `dataset.json` in a separate directory under `backend/app/data/airports/`. Use the BOM bundle as a format reference. Keep one airport per bundle, reuse existing category IDs for shared categories, and choose new globally unique IDs prefixed with the airport ID for airport-specific rows. Include source and review information at the level each source supports. Restart the backend and run the tests. Fictional test data belongs in `backend/tests/fixtures/`.
+
+Free Render hosting uses temporary local storage. If the SQLite file is lost at restart, redeploy, or spin-down, AeroGuide can recreate the bundled catalog offline. Feedback and database-only edits cannot be recovered automatically after file loss. [Render free hosting storage limits](https://render.com/docs/free#local-files-lost-on-redeploy)
+
+Run the database, API, and academic graph tests from the project root:
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
 ## Folder structure
 
 | Path | Contents |
@@ -62,6 +107,9 @@ From `frontend`, run `npm.cmd run build` to create the production files under `d
 | `frontend/src/` | React landing page, entry point and Tailwind stylesheet |
 | `frontend/index.html`, `frontend/vite.config.js`, `frontend/package.json`, `frontend/package-lock.json` | HTML entry point, tool configuration and frontend dependency versions |
 | `backend/app/` | FastAPI entry point and SQLAlchemy database connection |
+| `backend/app/models/`, `backend/app/services/`, `backend/app/routers/` | Database models, startup seed service, and read-only airport endpoints |
+| `backend/app/data/airports/bom/` | Bundled Mumbai demonstration records |
+| `backend/tests/` | Database, API, reachability, and security tests with isolated fixtures |
 | `backend/.venv/` | Local Python virtual environment |
 | `requirements.txt` | Python dependency list |
 | `.gitignore` | Generated files and local settings excluded from Git |

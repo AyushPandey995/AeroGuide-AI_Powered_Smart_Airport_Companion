@@ -7,7 +7,7 @@
 | 1.3 | Initialize React, Vite and Tailwind CSS frontend | Completed |
 | 1.4 | Initialize FastAPI backend and health endpoint | Completed |
 | 1.5 | Connect frontend and backend, verify and commit | Completed |
-| 2 | SQLite database, SQLAlchemy models and sample airport data | Pending |
+| 2 | SQLite database, SQLAlchemy models and sample airport data | Completed. Mumbai demonstration dataset, read-only API, and mandatory reachability and security tests passed. |
 | 3 | Dijkstra routing engine and tests | Pending |
 | 4 | Airport selection, interactive indoor maps and step-by-step directions | Pending |
 | 5 | Nearest facility finder | Pending |
@@ -53,7 +53,45 @@ The requested scope was initialization tasks 1.3–1.5. The initial log called i
 | Completed | Reviewed the staged files and verified Git ignores virtual environments, installed packages, caches, build output, secret files and the SQLite database. The first local commit, `3d93194bb9ab592404b6c9a355ee6b1ccee65703` (Initialize AeroGuide project foundation), succeeded on `main`. |
 | Deferred | Task 1.2 remains open for GitHub repository creation and adding the project files there. |
 
-### Overall estimate and cost
+### Chunk 1 planning estimate and cost
 
-- **Estimated overall completion is 10%.** This remains the initial effort-based estimate. The foundation passed dependency, runtime, browser and build verification. GitHub setup is deferred, and the scope of later implementation work is unchanged.
+- **Initial overall effort estimate was 10%.** The foundation passed dependency, runtime, browser and build verification. GitHub setup was deferred.
 - **Additional expenditure is ₹0.** No paid dependencies or services were used.
+
+## Chunk 2 work log
+
+### Phase A — approved design
+
+Phase A completed the database design and planning. Implementation began in Phase B. The exact Phase A completion date is unconfirmed.
+
+### 13 December 2026 — previously reported Phase B implementation and verification
+
+| Status | Work and verification |
+| --- | --- |
+| Completed | Added ten SQLAlchemy models, per-connection SQLite foreign key enforcement, and composite keys that reject cross-airport graph connections. Added six read-only resources for airports, terminals, floors, navigation nodes, navigation edges, and facilities. The fictional test airport used the same schema, loader and API with two terminals and three floors, including one-way elevator, escalator, and stair fixture edges. |
+| Completed | Bundled the original BOM Terminal 2 Level 4 academic schematic data. The airport identity is source-checked. Map geometry, facility locations, connections, and travel times are illustrative. The bundle contains 1 airport, 1 terminal, 1 floor, 51 nodes, 99 directed edges, 28 categories, and 41 facilities, including 2 entrances, 2 security checkpoints, and 6 boarding gates. |
+| Passed | Tested initial startup, repeated seeding, partial seed repair, rollback on conflicting or invalid data, and preservation of compatible local changes and feedback. After deleting an isolated SQLite test file, startup restored the original bundled IDs. The earlier feedback and database-only edits were absent from the replacement file. |
+| Passed | All 26 automated tests passed. Live Uvicorn returned the original health response and the seeded airport catalog. CORS allowed the existing frontend. Headless Chrome rendered **AeroGuide** and **API connected**. The Vite production build passed. |
+| Passed | Each entrance reached all 41 facilities in the eligible screened-passenger scenario and all 20 landside facilities in the landside scenario. The other 21 facilities are intentionally unavailable to landside passengers because they are in the screened zone. There were no unexpected disconnected passenger nodes. |
+| Passed | All 12 eligible entrance-to-gate combinations passed, with 0 failures. All 12 became unreachable when checkpoint transitions were removed. Ineligible and unscreened scenarios reached no screened gates, including when a test passenger held a boarding pass. One-way connections were respected, and restricted fixture nodes and edges were separated from passenger routes and omitted from the public API. |
+
+**Remaining limitations.** The graph tests cover the academic schematic. The single-level demonstration shows three vertical transport landings and has no inter-floor routes. No reliable geographic calibration or verified walking distances are bundled. Insert-only seeding preserves existing rows and requires a separate update to change them. Local SQLite storage on free Render is temporary.
+
+**Reported cost and status.** Additional expenditure was ₹0, with no blocking failures reported. Task 1.2 remained deferred and Chunk 3 was pending approval.
+
+### 13 December 2026 — final local verification
+
+| Check | Newly verified result |
+| --- | --- |
+| Documentation and dataset | README and architecture now explicitly describe the single-floor Level 4 scope, landing points without inter-floor connections, illustrative map and estimates, indoor GPS limitation, multi-airport bundles, and SQLite recovery limits. The BOM JSON was reformatted with two-space indentation. Parsed values and key and array order matched before and after. All dataset counts and the illustrative label were confirmed unchanged. |
+| Automated tests | 26 passed, 0 failed, 0 skipped. The suite covered all six read-only resources, the existing health response, repeated seeding, record preservation, transaction rollback, restoration after SQLite file loss, and multi-airport isolation including rejection of cross-airport edges. |
+| Graph and security | All 12 eligible entrance-to-gate combinations passed. With checkpoint transitions removed, neither entrance could reach a boarding gate. Restricted-area, one-way, and facility reachability checks passed. Each entrance reached 41 facilities in the eligible screened scenario and 20 in the landside scenario. |
+| Build and smoke test | Vite production build passed. On localhost, the existing API health response, CORS, and seeded BOM catalog passed. Headless Chrome rendered **AeroGuide** and **API connected** using a temporary database and browser profile. The project database checksum and modification timestamp were unchanged. |
+
+**Final local status.** Chunk 2 passed its acceptance checks. No blocking failures remain. Task 1.2 is deferred, and Chunk 3 has not started. Additional expenditure for closeout was ₹0.
+
+### Roadmap and effort estimate
+
+- **Completed roadmap tasks.** Chunk 1 tasks 1.1, 1.3, 1.4 and 1.5 are complete. Task 1.2 remains deferred. Chunk 2 Phase A design and Phase B implementation are complete.
+- **Completed locally.** The Chunk 1 local foundation and Chunk 2 database work are complete. Chunks 3–10 remain pending.
+- **Estimated overall effort completed is about 15%.** This planning judgment keeps the initial 10% estimate for the local foundation and adds roughly 5 percentage points for the database, demonstration dataset, read-only API, and tests. Routing, maps, passenger workflows, integration, and deployment still account for most of the expected work. The estimate is separate from roadmap counts.

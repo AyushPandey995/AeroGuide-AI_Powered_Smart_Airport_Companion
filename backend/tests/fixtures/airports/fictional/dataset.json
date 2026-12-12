@@ -1,0 +1,39 @@
+{
+  "airports": [
+    {"id": "test-fictional", "name": "Fictional Test Airport", "is_sample": true}
+  ],
+  "terminals": [
+    {"id": "test-fictional-t2", "airport_id": "test-fictional", "code": "T2", "name": "Fictional Terminal 2"},
+    {"id": "test-fictional-t3", "airport_id": "test-fictional", "code": "T3", "name": "Fictional Terminal 3"}
+  ],
+  "floors": [
+    {"id": "test-fictional-ground", "airport_id": "test-fictional", "terminal_id": "test-fictional-t2", "level": 0, "label": "Fictional ground floor", "verification_status": "illustrative"},
+    {"id": "test-fictional-upper", "airport_id": "test-fictional", "terminal_id": "test-fictional-t2", "level": 1, "label": "Fictional upper floor", "verification_status": "illustrative"},
+    {"id": "test-fictional-t3-ground", "airport_id": "test-fictional", "terminal_id": "test-fictional-t3", "level": 0, "label": "Fictional terminal ground floor", "verification_status": "illustrative"}
+  ],
+  "navigation_nodes": [
+    {"id": "test-fictional-g0", "airport_id": "test-fictional", "floor_id": "test-fictional-ground", "x": 0.2, "y": 0.3, "access_zone": "landside"},
+    {"id": "test-fictional-g1", "airport_id": "test-fictional", "floor_id": "test-fictional-upper", "x": 0.2, "y": 0.3, "access_zone": "landside"},
+    {"id": "test-fictional-staff", "airport_id": "test-fictional", "floor_id": "test-fictional-ground", "x": 0.4, "y": 0.3, "access_zone": "restricted"},
+    {"id": "test-fictional-service", "airport_id": "test-fictional", "floor_id": "test-fictional-ground", "x": 0.45, "y": 0.3, "access_zone": "restricted"}
+  ],
+  "navigation_edges": [
+    {"id": "test-fictional-stairs", "airport_id": "test-fictional", "from_node_id": "test-fictional-g0", "to_node_id": "test-fictional-g1", "kind": "stairs", "cost_seconds": 40, "step_free_status": "no", "verification_status": "illustrative"},
+    {"id": "test-fictional-escalator", "airport_id": "test-fictional", "from_node_id": "test-fictional-g0", "to_node_id": "test-fictional-g1", "kind": "escalator", "cost_seconds": 35, "step_free_status": "no", "verification_status": "illustrative"},
+    {"id": "test-fictional-elevator", "airport_id": "test-fictional", "from_node_id": "test-fictional-g0", "to_node_id": "test-fictional-g1", "kind": "elevator", "cost_seconds": 50, "step_free_status": "yes", "verification_status": "illustrative"},
+    {"id": "test-fictional-staff-walk", "airport_id": "test-fictional", "from_node_id": "test-fictional-staff", "to_node_id": "test-fictional-service", "kind": "walk", "cost_seconds": 15, "step_free_status": "unknown", "verification_status": "illustrative"}
+  ],
+  "facility_categories": [
+    {"id": "test-fixture-amenity", "name": "Fictional test amenity"}
+  ],
+  "facilities": [
+    {"id": "test-fictional-amenity", "node_id": "test-fictional-g1", "category_id": "test-fixture-amenity", "name": "Fictional upper-floor amenity", "verification_status": "illustrative"},
+    {"id": "test-fictional-staff-facility", "node_id": "test-fictional-staff", "category_id": "test-fixture-amenity", "name": "Staff-only test destination", "verification_status": "illustrative"}
+  ],
+  "emergency_contacts": [
+    {"id": "test-fictional-contact", "airport_id": "test-fictional", "code": "placeholder", "label": "Fictional placeholder without a phone number"}
+  ],
+  "airport_procedures": [
+    {"id": "test-fictional-procedure", "airport_id": "test-fictional", "code": "placeholder", "category": "general", "title": "Fictional test procedure", "instructions": "Test fixture text."}
+  ]
+}
