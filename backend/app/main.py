@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .database import check_database_connection, engine
 from .routers.airport_data import router as airport_data_router
+from .routers.routes import router as routes_router
 from .services.initialize_database import DATASET_ROOT, initialize_database
 
 
@@ -23,9 +24,10 @@ def create_app(database_engine: Engine = engine, dataset_root: Path = DATASET_RO
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
     )
     application.include_router(airport_data_router)
+    application.include_router(routes_router)
     application.add_api_route("/api/health", health_check, methods=["GET"])
     return application
 

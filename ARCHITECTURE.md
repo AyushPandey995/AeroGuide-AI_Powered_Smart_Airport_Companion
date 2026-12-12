@@ -8,7 +8,7 @@
 | FastAPI backend | Serves `GET /api/health` and checks the database. Returns HTTP 200 when SQLite responds and HTTP 503 if SQLAlchemy reports a database error. |
 | SQLAlchemy and SQLite | Opens a connection to `backend/aeroguide.sqlite3` and runs `SELECT 1`. SQLite creates the file on first connection. The query requires no application tables. |
 
-Vite serves the development page on port 5173 and FastAPI listens on port 8000. Browsers treat different ports as different origins. FastAPI's CORS settings allow read requests from the two local frontend origins, `http://localhost:5173` and `http://127.0.0.1:5173`. The frontend calls the API directly, so a working connection also verifies the browser can use the CORS response.
+Vite serves the development page on port 5173 and FastAPI listens on port 8000. Browsers treat different ports as different origins. FastAPI allows GET and POST from the two local frontend origins, `http://localhost:5173` and `http://127.0.0.1:5173`. The frontend still uses the health endpoint directly.
 
 The database path is calculated from the backend source location, so it does not depend on the terminal's working directory. A single local SQLite file keeps setup lightweight. The file and generated build outputs are excluded from Git.
 
@@ -24,6 +24,18 @@ FastAPI creates missing tables at startup, then reads each airport's separate da
 
 The Mumbai demonstration covers one floor, Terminal 2 Level 4. It includes elevator, escalator, and stair landings and has no inter-floor navigation routes. The original normalized schematic and facility positions are illustrative and not to scale. Walking distances are unverified, travel times are illustrative estimates, and reliable indoor GPS calibration is unavailable for this demonstration. A second fictional airport is used only in isolated tests. See [README.md](README.md) for the bundle layout and API paths.
 
+## Implemented in Chunk 3, Phase B
+
+The route router validates requests and uses the existing SQLAlchemy session to load one airport graph. The loader validates ownership, floor and access-zone transitions, and edge attributes. The passenger graph contains a node lookup and sorted outgoing-edge lists, including any valid parallel edges. Restricted nodes and their incident edges are excluded.
+
+Dijkstra uses a Python `heapq` min-heap keyed by accumulated cost and the state `(node_id, screening_state)`. It skips obsolete queue entries and stores each improved state's predecessor and exact edge. Stable destination and edge ordering, together with retaining the first equal-cost predecessor, make the result repeatable. The search uses `O((V + E) log(E + 1))` time and `O(V + E)` space for `V` states and `E` transitions, including heap entries. The graph loader sorts each node's outgoing list once per graph load.
+
+Eligibility is a simulated passenger attribute. Screening state changes only at a permitted directed checkpoint, or starts screened when the request explicitly supplies a consistent screened location and eligible scenario. The current graph format has no permitted screened exit. An isolated policy fixture verifies the unscreened reset rule for a future explicitly authorized exit. Neither simulation input is an airport credential.
+
+Fastest routing sums estimates in seconds. Step-free routing applies the same access rules and minimizes time over explicitly step-free connections. Shortest-distance requests return an unavailable response. A successful route reports distance only when every traversed edge has a suitable value. Instructions use node labels and edge kinds and carry inclusive edge index ranges. Checkpoint steps and floor changes remain separate from walking groups.
+
+The engine follows supported connections across floors and handles disconnected terminals without inventing transfers. Isolated fictional fixtures verify airport separation, directed inter-floor routing, and step-free elevator selection. The API accepts node IDs for manual routing today. A future frontend can resolve and confirm a current-location node before requesting a route. The Mumbai demonstration has one modeled floor and no reliable geographic calibration, edge distances, or known step-free edge status. See [README.md](README.md) for the API example and test command.
+
 ## Planned work
 
-Chunk 3 adds Dijkstra routing and tests. Chunks 4–9 cover airport selection, indoor maps, directions, facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers the PWA, final testing and deployment. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.
+Chunks 4–9 cover airport selection, indoor maps, the navigation interface, facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers the PWA, final testing and deployment. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.

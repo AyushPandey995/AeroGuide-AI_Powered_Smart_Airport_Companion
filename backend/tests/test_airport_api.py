@@ -8,12 +8,14 @@ from app.main import create_app
 from support import DEMO_PATH, TemporaryDatabase
 
 
-async def request(app, path, method="GET", origin=None):
+async def request(app, path, method="GET", origin=None, body=b"", extra_headers=()):
     messages = []
-    headers = [(b"origin", origin.encode())] if origin else []
+    headers = list(extra_headers)
+    if origin:
+        headers.append((b"origin", origin.encode()))
 
     async def receive():
-        return {"type": "http.request", "body": b"", "more_body": False}
+        return {"type": "http.request", "body": body, "more_body": False}
 
     async def send(message):
         messages.append(message)
@@ -24,8 +26,10 @@ async def request(app, path, method="GET", origin=None):
         "root_path": "", "headers": headers, "server": ("test", 80), "client": ("test", 12345),
     }, receive, send)
     response = messages[0]
-    body = b"".join(message.get("body", b"") for message in messages[1:])
-    return response["status"], json.loads(body), dict(response["headers"])
+    encoded = b"".join(message.get("body", b"") for message in messages[1:])
+    response_headers = dict(response["headers"])
+    data = json.loads(encoded) if response_headers.get(b"content-type", b"").startswith(b"application/json") else encoded
+    return response["status"], data, response_headers
 
 
 class AirportApiTests(TemporaryDatabase, IsolatedAsyncioTestCase):

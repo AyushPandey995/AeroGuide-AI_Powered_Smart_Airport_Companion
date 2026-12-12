@@ -2,7 +2,7 @@
 
 AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The landing page checks its connection to the API. The backend now serves a SQLite airport catalog and navigation graph for the Mumbai Terminal 2 demonstration.
 
-Routing, interactive maps, and passenger features are planned for later chunks. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
+The backend can calculate routes and generate instructions for the demonstration graph. Interactive maps, a route-selection interface, and other passenger features are planned for later chunks. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
 
 ## Stack and prerequisites
 
@@ -85,6 +85,57 @@ Invoke-RestMethod 'http://127.0.0.1:8000/api/airports'
 Invoke-RestMethod 'http://127.0.0.1:8000/api/airports/bom/terminals/bom-t2/floors/bom-t2-l4/facilities'
 ```
 
+## Calculate a demonstration route
+
+`POST /api/airports/{airport_id}/routes/calculate` calculates a route without writing to the database. Supply two passenger-visible node IDs from the same airport. The backend uses the same IDs whether they are selected manually or provided by a future location picker. GPS coordinates are not required or accepted.
+
+```powershell
+$route = @{
+  start_node_id = 'bom-t2-l4-demo-entrance-a'
+  destination_node_id = 'bom-t2-l4-demo-gate-a'
+  preference = 'fastest'
+  simulation = @{ eligibility = 'eligible_departure'; initial_screening_state = 'unscreened' }
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod 'http://127.0.0.1:8000/api/airports/bom/routes/calculate' `
+  -Method Post -ContentType 'application/json' -Body $route
+```
+
+This verified localhost request returned HTTP 200, with these fields among the response:
+
+```json
+{
+  "airport_id": "bom",
+  "preference": "fastest",
+  "estimated_travel_time_seconds": 340,
+  "total_distance_m": null,
+  "distance_status": "unavailable",
+  "checkpoints": [{"node_index": 6, "edge_index": 6}],
+  "accessibility": {"step_free_status": "unknown"}
+}
+```
+
+The full response gives the ordered nodes, edges, floor and terminal IDs, verification statuses, and instructions. Instructions group consecutive walks and keep checkpoints and floor changes as individual steps. The zero-based edge index range includes both endpoints. A route starting and ending at the same node produces one arrival-state instruction and zero travel time.
+
+| Preference | Behavior |
+| --- | --- |
+| `fastest` | Default. Minimizes estimated travel time over permitted edges. |
+| `step_free` | Minimizes estimated time using explicitly step-free edges. Stairs, escalators, and edges with unknown accessibility are excluded. All 99 BOM edges currently have unknown step-free status, so nontrivial BOM step-free routes are unavailable. |
+| `shortest_distance` | Recognized, but distance-based optimization is deferred. The API returns `DISTANCE_UNAVAILABLE`. |
+
+The distance total is available only when all traversed edges have distance values. A total using any estimated segment is labeled estimated. BOM has no edge distances. Its single modeled floor has no inter-floor routes. The step-free result describes the graph and does not certify accessibility.
+
+The simulation defaults to `landside_only` and `unscreened`. Eligible departures can plan a route through a directed checkpoint. An explicitly screened start requires eligibility and a screened starting node. Eligibility and screening inputs do not establish actual airport clearance. The production graph has no screened-to-landside exit transition.
+
+| HTTP status | Error codes |
+| --- | --- |
+| 403 | `SCREENED_ACCESS_REQUIRED` |
+| 404 | `AIRPORT_NOT_FOUND`, `NODE_NOT_FOUND` |
+| 409 | `NO_ROUTE`, `NO_ROUTE_FOR_PREFERENCE`, `DISTANCE_UNAVAILABLE` |
+| 422 | `INVALID_REQUEST`, `INVALID_SCREENING_STATE` |
+| 503 | `ROUTING_UNAVAILABLE` |
+
+Errors contain an `error` object with a `code`, `message`, and an optional `field`. A restricted node, an unknown node, and a node from another airport produce the same `NODE_NOT_FOUND` response.
+
 ## Database initialization and recovery
 
 FastAPI creates missing tables in `backend/aeroguide.sqlite3` on startup and loads eligible missing records from the bundled datasets. All seed inserts use one transaction. A conflict rolls back that seed attempt. Restarts preserve compatible records and feedback. Insert-only seeding does not apply later edits to existing rows automatically.
@@ -93,7 +144,7 @@ The database supports multiple airports, terminals, and floors. To add an airpor
 
 Free Render hosting uses temporary local storage. If the SQLite file is lost at restart, redeploy, or spin-down, AeroGuide can recreate the bundled catalog offline. Feedback and database-only edits cannot be recovered automatically after file loss. [Render free hosting storage limits](https://render.com/docs/free#local-files-lost-on-redeploy)
 
-Run the database, API, and academic graph tests from the project root:
+Run the database, API, graph, and routing tests from the project root:
 
 ```powershell
 Set-Location backend

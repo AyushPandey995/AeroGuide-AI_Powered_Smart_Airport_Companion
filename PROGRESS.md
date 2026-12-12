@@ -8,7 +8,7 @@
 | 1.4 | Initialize FastAPI backend and health endpoint | Completed |
 | 1.5 | Connect frontend and backend, verify and commit | Completed |
 | 2 | SQLite database, SQLAlchemy models and sample airport data | Completed. Mumbai demonstration dataset, read-only API, and mandatory reachability and security tests passed. |
-| 3 | Dijkstra routing engine and tests | Pending |
+| 3 | Dijkstra routing engine and tests | Completed locally. Phase C verification passed. |
 | 4 | Airport selection, interactive indoor maps and step-by-step directions | Pending |
 | 5 | Nearest facility finder | Pending |
 | 6 | Airport procedures, emergency contacts, support and feedback | Pending |
@@ -93,5 +93,45 @@ Phase A completed the database design and planning. Implementation began in Phas
 ### Roadmap and effort estimate
 
 - **Completed roadmap tasks.** Chunk 1 tasks 1.1, 1.3, 1.4 and 1.5 are complete. Task 1.2 remains deferred. Chunk 2 Phase A design and Phase B implementation are complete.
-- **Completed locally.** The Chunk 1 local foundation and Chunk 2 database work are complete. Chunks 3–10 remain pending.
+- **Completed locally at Chunk 2 closeout.** The Chunk 1 local foundation and Chunk 2 database work were complete. Chunks 3–10 were pending at that point.
 - **Estimated overall effort completed is about 15%.** This planning judgment keeps the initial 10% estimate for the local foundation and adds roughly 5 percentage points for the database, demonstration dataset, read-only API, and tests. Routing, maps, passenger workflows, integration, and deployment still account for most of the expected work. The estimate is separate from roadmap counts.
+
+## Chunk 3 work log
+
+### Phase A — approved routing design
+
+Phase A covered design only. The design was approved with refinements before implementation. Its exact completion date is unconfirmed.
+
+### 13 December 2026 — Phase B implementation and local verification
+
+| Check | Result |
+| --- | --- |
+| Routing and API | Implemented airport-scoped graph validation, state-aware Dijkstra, deterministic ties, route instructions, and the read-only route calculation POST. Supported fastest and conservative step-free routing. Shortest-distance requests explicitly return `DISTANCE_UNAVAILABLE`. The POST accepts simulation inputs without establishing airport clearance. |
+| Automated suite | 56 passed, 0 failed, 0 skipped, including all 26 previously passing Chunk 2 tests. The suite exercised all six existing GET resources, the health endpoint, and the new route endpoint and error contract. |
+| Mumbai gates | Both entrances reached all six gates after a simulated checkpoint transition. All 12 costs matched an independent Bellman–Ford oracle. All 12 ineligible requests were denied and all 12 routes were unreachable after removing checkpoint transitions from the test graph. There were no restricted-area violations. |
+| Facilities and accessibility | Both entrances reached all 20 landside facilities and all 41 facilities in the eligible screened scenario, for 40 and 82 successful combinations respectively. The 42 ineligible requests for screened facilities were denied as intended. All 99 BOM edges still have unknown step-free status, and the nontrivial step-free gate requests were unavailable. The fictional airport verified a step-free elevator route, faster one-way escalator routing, disconnected floors and terminals, and airport isolation. |
+| Integration and build | Approved-origin POST preflights passed and the unapproved origin received no CORS grant. Live localhost checks confirmed the original health response and routing responses, including 340 estimated seconds from Entrance A to Demo Gate A. Headless Chrome rendered **API connected**. The Vite production build passed. Smoke tests used a temporary database and browser profile. The project database checksum and modification timestamp were unchanged. |
+
+**Limitations and status.** BOM remains an illustrative, single-floor dataset with no edge distances or reliable indoor GPS calibration. Screened-exit reset is verified in an isolated policy fixture only. Phase C final verification and the local commit are pending, task 1.2 remains deferred, and Chunk 4 has not started. No blocking failures remain. Additional expenditure was ₹0. The earlier overall planning estimate has not been revised.
+
+### 13 December 2026 — Phase C final review and verification
+
+| Check | Newly verified result |
+| --- | --- |
+| Review and correction | Reviewed the 13 Phase B files. The selected-airport graph validates positive weights, ownership, direction and checkpoint rules before routing. Dijkstra preserves parallel edges, skips obsolete heap entries and reconstructs routes from the exact predecessor edges. The Bellman–Ford test oracle builds allowed transitions from raw fixture records independently of the production route. Fixed malformed UTF-8 handling on the route endpoint so it returns structured HTTP 422 `INVALID_REQUEST`. The initial regression case and smoke attempt exposed the HTTP 400 response. The corrected case passed in the final suite and live smoke test. |
+| Automated suite | Final rerun passed 56 tests with 0 failures and 0 skipped. The 26 Chunk 2 regression tests also passed in a separate rerun, including connectivity and bypass checks. |
+| Mumbai gates | All 12 eligible routes succeeded, crossed an authorized checkpoint, and matched the independent minimum-cost oracle. All 12 ineligible requests were denied. Removing both authorized checkpoint edges from the test graph made all 12 gate routes unreachable. No restricted-area violations occurred. |
+| Facilities and accessibility | Verified 40 successful landside facility combinations, 82 successful eligible combinations, and 42 denied ineligible requests for screened facilities. All 99 BOM edge accessibility statuses remain unknown. Nontrivial step-free and shortest-distance requests returned explicit unavailable responses. The fictional multi-floor fixture returned a 35-second fastest escalator route and a 50-second step-free elevator route. |
+| Dataset integrity | BOM remained unchanged at 1 airport, 1 terminal, 1 floor, 51 nodes, 99 directed edges, 28 categories and 41 facilities, including 2 entrances, 2 checkpoints and 6 gates. Distances and geographic calibration are unavailable. The database schema, dependency manifests, and frontend source are unchanged. |
+| Live API and frontend | Checked ports before startup. Live health, all six GET resources, route calculations and structured errors passed. Both approved origins passed POST preflight. The unapproved origin received no CORS grant. Headless Chrome showed **AeroGuide** and **API connected**. The Vite production build passed. The temporary smoke database was unchanged by requests. The project database checksum and modification timestamp matched before and after both smoke attempts. |
+
+Estimated gate times from the final rerun, in seconds:
+
+| Entrance | Gate A | Gate B | Gate C | Gate D | Gate E | Gate F |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | 340 | 340 | 340 | 365 | 365 | 365 |
+| B | 315 | 315 | 315 | 340 | 340 | 340 |
+
+**Local status and limitations.** Chunk 3 passed final verification. Task 1.2 remains deferred and Chunk 4 has not started. The Mumbai graph is an illustrative single-floor demonstration with no production screened-exit transition. Reset behavior is covered by an isolated policy fixture. Eligibility and screening remain simulated. The exact Phase A completion date is unconfirmed. Additional expenditure was ₹0.
+
+**Estimated overall effort completed is about 20%.** This revises the approximate 15% estimate after Chunk 2 by roughly five percentage points for the routing engine, route API, instruction generation, and their verification. Interactive maps, passenger interfaces, later integrations, and deployment still account for most of the remaining effort. The estimate is a planning judgment independent of chunk or test counts.
