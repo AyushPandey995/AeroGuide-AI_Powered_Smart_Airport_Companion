@@ -230,13 +230,145 @@ async function chooseBom() {
 async function startAtViewport(width, height, mobile) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
   await send('Emulation.setTouchEmulationEnabled', { enabled: mobile })
-  await send('Page.navigate', { url: origin })
+  await send('Page.navigate', { url: `${origin}/navigation` })
   await eventually(async () => await bodyIncludes('AeroGuide') && await bodyIncludes('API connected'), 'guest workspace ready')
   await eventually(() => exists('#Airport option[value="bom"]'), 'airport data ready')
   await chooseBom()
   assert.ok(await bodyIncludes('Guest'))
   assert.ok(await bodyIncludes('BOM Terminal 2 — academic demonstration, illustrative and not to scale.'))
   await checkLayout(width, mobile)
+}
+
+async function checkScreen(path, heading) {
+  await eventually(() => evaluate((path, heading) => location.pathname === path &&
+    document.querySelector('main h1')?.textContent === heading, path, heading), `${path} · ${heading}`)
+  assert.ok(await evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth))
+}
+
+async function reloadAccountPage(path, heading) {
+  const previousDocument = await evaluate(() => performance.timeOrigin)
+  await send('Page.reload')
+  await eventually(() => evaluate((previous) => performance.timeOrigin !== previous, previousDocument),
+    'fresh document after reload')
+  await checkScreen(path, heading)
+}
+
+async function fillAccount(email, password, name) {
+  await search('#email', email)
+  await search('#password', password)
+  if (name) {
+    await search('#full_name', name)
+    await search('#confirm', password)
+  }
+}
+
+async function chromeAccountFlow() {
+  const email = 'demo.traveller@example.test'
+  const password = 'Temporary demo café 🛫 password'
+  const { cookies: empty } = await send('Network.getCookies', { urls: [api] })
+  assert.ok(!empty.some((item) => item.name === 'aeroguide_session'))
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false })
+  await send('Page.navigate', { url: origin })
+  await checkScreen('/login', 'Login')
+  await click('main a[href="/register"]')
+  await checkScreen('/register', 'Create your account')
+  await fillAccount(email.toUpperCase(), password, 'Demo Traveller')
+  await search('#confirm', 'different')
+  await byText('Create Account')
+  await eventually(() => bodyIncludes('The passwords do not match'), 'registration field validation')
+  await search('#confirm', password)
+  await click('[aria-label="Show password"]')
+  assert.equal(await evaluate(() => document.querySelector('#password').type), 'text')
+  await click('[aria-label="Hide password"]')
+  assert.equal(await evaluate(() => document.querySelector('#password').type), 'password')
+  await byText('Create Account')
+  await checkScreen('/home', 'Welcome, Demo')
+  const { cookies } = await send('Network.getCookies', { urls: [api] })
+  const session = cookies.find((item) => item.name === 'aeroguide_session')
+  assert.ok(session?.httpOnly && !session.secure && session.sameSite === 'Lax')
+  assert.equal(session.domain, '127.0.0.1')
+  assert.equal(session.path, '/')
+  assert.equal(session.session, false)
+  const lifetime = session.expires - Date.now() / 1000
+  assert.ok(lifetime <= 28800 && lifetime > 28770, 'cookie lifetime is eight hours')
+  assert.deepEqual(await evaluate(() => [document.cookie, localStorage.length, sessionStorage.length]), ['', 0, 0])
+
+  await click('main a[href="/navigation"]')
+  await chooseBom()
+  assert.equal(await evaluate(() => document.querySelectorAll('.leaflet-map-pane').length), 1)
+  await choose('#start-node', prefix + 'facility-entrance-a')
+  await choose('#destination-node', prefix + 'facility-gate-a')
+  await find()
+  await eventually(() => bodyIncludes('This destination requires the eligible'), 'login does not grant screening')
+  await click('input[value="eligible_departure"]')
+  await find()
+  await checkRoute('5 min 40 sec', 5, 11)
+  assert.ok(await bodyIncludes('Simulated checkpoints'))
+  await evaluate(() => { history.back() })
+  await checkScreen('/home', 'Welcome, Demo')
+  assert.ok(!await exists('.leaflet-map-pane'))
+  await evaluate(() => { history.forward() })
+  await eventually(() => evaluate(() => location.pathname === '/navigation'), 'history forward')
+  await chooseBom()
+  assert.equal(await evaluate(() => document.querySelectorAll('.leaflet-map-pane').length), 1)
+
+  await click('header summary')
+  await click('.account-menu-panel a[href="/profile"]')
+  await checkScreen('/profile', 'My Profile')
+  await reloadAccountPage('/profile', 'My Profile')
+  assert.ok(await bodyIncludes(email))
+  holdPattern = /\/api\/auth\/me$/
+  await evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await eventually(() => held, 'session check paused before logout')
+  await click('header summary')
+  await click('.account-menu-panel button')
+  await checkScreen('/login', 'Login')
+  await releaseHeld()
+  await checkScreen('/login', 'Login')
+  assert.ok(!await bodyIncludes(email))
+  const { cookies: cleared } = await send('Network.getCookies', { urls: [api] })
+  assert.ok(!cleared.some((item) => item.name === 'aeroguide_session'))
+  const revoked = await fetch(`${api}/api/auth/me`, { headers: { Cookie: `aeroguide_session=${session.value}` } })
+  assert.equal(revoked.status, 401)
+  assert.equal((await revoked.json()).error.code, 'SESSION_REQUIRED')
+
+  await fillAccount(email, 'incorrect password')
+  await byText('Login')
+  await eventually(() => bodyIncludes('Email or password is incorrect.'), 'invalid credentials shown')
+  await fillAccount(email, password)
+  await byText('Login')
+  await checkScreen('/home', 'Welcome, Demo')
+  await click('nav a[href="/profile"]')
+  await checkScreen('/profile', 'My Profile')
+  await byText('Logout')
+  await checkScreen('/login', 'Login')
+
+  await byText('Continue as Guest')
+  await checkScreen('/home', 'Welcome to AeroGuide, guest')
+  await reloadAccountPage('/home', 'Welcome to AeroGuide, guest')
+  assert.deepEqual(await evaluate(() => [localStorage.getItem('aeroguide.guest'), localStorage.length, sessionStorage.length]),
+    ['1', 1, 0])
+  assert.ok(!await exists('nav a[href="/profile"]'))
+  await send('Page.navigate', { url: `${origin}/profile` })
+  await checkScreen('/login', 'Login')
+  assert.ok(!await bodyIncludes(email))
+  for (const [width, height, mobile] of [[1920, 1080, false], [360, 800, true], [390, 844, true]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
+    await checkScreen('/login', 'Login')
+    await click('main a[href="/register"]')
+    await checkScreen('/register', 'Create your account')
+    if (mobile) {
+      assert.ok(await evaluate(() => [...document.querySelectorAll('.auth-panel button, .auth-panel input')]
+        .every((item) => item.getBoundingClientRect().height >= 44)))
+    }
+    await byText('Continue as Guest')
+    await checkScreen('/home', 'Welcome to AeroGuide, guest')
+    await click('header a[href="/login"]')
+    await checkScreen('/login', 'Login')
+  }
+  const { cookies: guest } = await send('Network.getCookies', { urls: [api] })
+  assert.ok(!guest.some((item) => item.name === 'aeroguide_session'))
+  console.log('Chrome authentication, cookie policy, profile refresh, history, logout revocation, guest restoration and responsive shell passed.')
 }
 
 async function checkRoute(time, steps, lines) {
@@ -282,6 +414,7 @@ try {
     source: 'window.__gpsCalls=0; const original=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation); navigator.geolocation.getCurrentPosition=(...args)=>{window.__gpsCalls++;return original(...args)};',
   })
 
+  await chromeAccountFlow()
   await startAtViewport(1366, 768, false)
   const mapWidth = () => evaluate(() => document.querySelector('.map-canvas').clientWidth)
   const originalWidth = await mapWidth()
@@ -445,7 +578,7 @@ try {
   const liveCatalog = await (await fetch(`${api}/api/airports`)).json()
   soloAirportResponse = liveCatalog.filter((item) => item.id === 'bom')
   assert.equal(soloAirportResponse.length, 1)
-  await send('Page.navigate', { url: `${origin}/?catalog=single` })
+  await send('Page.navigate', { url: `${origin}/navigation?catalog=single` })
   await eventually(() => evaluate(() => location.search === '?catalog=single' &&
     document.querySelector('#Airport')?.options.length === 1 &&
     document.querySelector('#Airport')?.value === 'bom' && document.querySelector('#Terminal')?.value === 'bom-t2' &&

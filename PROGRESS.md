@@ -9,7 +9,7 @@
 | 1.5 | Connect frontend and backend, verify and commit | Completed |
 | 2 | SQLite database, SQLAlchemy models and sample airport data | Completed. Mumbai demonstration dataset, read-only API, and mandatory reachability and security tests passed. |
 | 3 | Dijkstra routing engine and tests | Completed locally. Phase C verification passed. |
-| 4 | Airport selection, interactive indoor maps and step-by-step directions | Phase B Run 1 complete locally. Run 2 authentication and Phase C remain pending. |
+| 4 | Airport selection, interactive indoor maps and step-by-step directions | Milestones 4.1–4.7 passed final verification. Local completion takes effect with the Phase C checkpoint. |
 | 5 | Nearest facility finder | Pending |
 | 6 | Airport procedures, emergency contacts, support and feedback | Pending |
 | 7 | Ticket and boarding pass scanner | Pending |
@@ -156,3 +156,68 @@ Phase A covered design only. The approved design uses a desktop-first workspace 
 The Mumbai schematic remains illustrative and covers Terminal 2, Level 4 only. Reliable indoor calibration and distance optimization remain unavailable. The demo does not request GPS for the uncalibrated floor. The 99 BOM edges still have unknown step-free status.
 
 **Run order.** Run 1 completed milestones 4.2–4.6 and the navigation-related parts of 4.7. Run 2 covers approved but pending milestone 4.1 authentication and the remaining authentication-related 4.7 verification. It starts only on the explicit instruction "start login". Phase C and Chunk 5 remain pending. Task 1.2 is deferred. Additional expenditure was ₹0. The official approximate overall effort estimate remains 20%.
+
+**Local checkpoint.** Run 1 was committed as `658b5748748bda02e2fc71501c77485e47201a09` (Add interactive indoor map and navigation). This is the Run 2 baseline.
+
+### 13 December 2026 — Phase B Run 2 implementation and verification
+
+| Check | Newly verified result |
+| --- | --- |
+| 4.1 accounts and dashboard | Added login, registration, guest Home, read-only My Profile and a shared application shell. Both modes use the existing Airport Navigation workspace. Added two tables, `users` and `auth_sessions`, and four auth endpoints. Credentials use standard-library scrypt and sessions use hashed tokens. No dependencies were added. |
+| 4.7 automated verification | Backend unittest passed 72 tests, including the existing 56. Node passed 11 frontend tests, including the existing 7. Neither suite reported failures or skips. Tests covered registration, credential validation, rate limiting, CSRF and CORS, session expiry and revocation, guest access, routing and existing APIs. |
+| Chrome on loopback | Verified first-visit Login, registration, successful and failed login, HttpOnly cookie policy, refresh restoration, profile, logout revocation, guest mode and back/forward navigation. A temporary database recorded one synthetic account and two revoked sessions. Guest entry added neither an account nor a session. |
+| Layout and map | Chrome passed at 1366 × 768 and 1920 × 1080 desktop and 360 × 800 and 390 × 844 mobile emulation. Verified no horizontal overflow, one map instance, marker and route controls, desktop keyboard and mouse, mobile touch pan and pinch, and the fictional multi-floor trip. No external HTTP requests or uncaught browser errors were observed. Physical mobile testing remains pending. |
+| Mumbai navigation | Verified Entrance A to Gate A at 340 estimated seconds, Entrance B to Gate F at 340, and Entrance A to Landside West at 15. Ineligible screened-gate requests were rejected and eligible routes retained simulated checkpoints. Account sign-in did not grant screened access. |
+| Build and data | Vite production build passed. Leaflet 1.9.4 JavaScript, CSS and images remained bundled locally. Startup added only the auth tables to a temporary copy of the pre-auth project database and preserved the existing rows and definitions in all ten airport-related tables. The original database and Mumbai dataset checksums and modification timestamps matched their fresh pre-verification snapshots. |
+
+**Status.** Run 2 completed local verification. Chunk 4 stays open for Phase C. Chunk 5 has not started. Task 1.2 remains deferred. The official approximate effort estimate remains 20% until Phase C. Additional expenditure was ₹0.
+
+**Limitations.** Email ownership verification and password recovery remain outside this scope. The process-local rate limits reset on restart and are separate per worker. Public deployment requires an account-persistence and cookie-origin review. The Mumbai map and travel times are illustrative.
+
+### Phase C — user-reported Windows laptop verification
+
+The user confirmed, “All 11 manual laptop verification checks for Chunk 4 Run 2 passed. Proceed to Phase C.” The exact date of the manual testing is unconfirmed.
+
+1. Login appeared on first launch.
+2. Registration worked with a test email.
+3. The Home dashboard opened after registration.
+4. My Profile showed the correct account details.
+5. The session remained active after refresh.
+6. Logout worked.
+7. Login worked with the registered account.
+8. Continue as Guest worked.
+9. Airport Navigation worked in guest mode.
+10. Airport Navigation worked while signed in.
+11. The design and layout were satisfactory for the current development stage.
+
+The core project concept and workflows will remain consistent. The current design, colours and layout are provisional. The user has yet to show the application to the project teammates, and their feedback may lead to substantial visual changes. Laptop functionality remains mandatory. Mobile responsiveness is secondary.
+
+### 13 December 2026 — Phase C final review and verification
+
+| Check | Newly verified result |
+| --- | --- |
+| Security review | Reviewed scrypt parameters, random salts, constant-time verification, account uniqueness, credential errors, rate limits, session token hashing, expiry, revocation, CSRF and credentialed CORS. Tightened the insecure cookie exception to require both a loopback server and client, and rejected ambiguous body-length headers on credential requests. Added two backend regression tests. |
+| Automated suites and production build | 74 backend and 11 frontend tests passed, including all 83 Run 2 baseline tests. No tests failed or were skipped. Vite built successfully and Leaflet 1.9.4 JavaScript, CSS and images remained local. The built assets contained no synthetic test credentials. |
+| Live API and Chrome | Health, all six airport GET resources, route calculation and approved and unapproved CORS cases passed. Chrome verified registration, successful and failed login, localhost cookie attributes, profile access, session restoration, server-side logout revocation, a superseded session check during logout, guest entry, and browser back/forward navigation. Guest entry created no account or session. |
+| Navigation and layout | Verified the guest and signed-in workspaces. Mumbai Entrance A to Gate A and Entrance B to Gate F each took 340 estimated seconds. Entrance A to Landside West took 15. Ineligible gate requests were denied and eligible routes retained simulated checkpoints. Account login did not grant screened access. Chrome passed desktop 1366 × 768 and 1920 × 1080 and mobile emulation 360 × 800 and 390 × 844. One map instance rendered, with mouse, keyboard, touch pan and pinch working and no horizontal overflow or external HTTP requests. |
+| Data integrity | Fresh pre- and post-test checksums and timestamps matched for the actual SQLite file and Mumbai dataset. Restarting a temporary copy preserved all 12 table definitions and rows, including the existing accounts and sessions. The automated pre-auth database test separately confirmed that startup adds only the two auth tables. |
+
+**Completion at the Phase C checkpoint.** Milestones 4.1–4.7 are complete. With the local checkpoint in place, the master roadmap has **7 of 14 completed tasks** and **4 of 10 chunks completed locally**. The master task count includes Chunk 1 tasks 1.1, 1.3, 1.4 and 1.5 plus Chunks 2, 3 and 4. Task 1.2 remains deferred. Chunk 5 has not started.
+
+**Approximate overall effort completed is 30%.** This revises the Run 2 baseline estimate of 20% by roughly ten percentage points for the interactive indoor workspace, account security, application dashboard, integration and verification. It is a planning estimate. Later passenger features, integrations, final design work and deployment still account for most of the effort. Additional expenditure was ₹0.
+
+**Remaining limitations.** Mumbai Terminal 2 Level 4 is illustrative, with no indoor GPS calibration, verified walking distances or nontrivial verified step-free routes. Email ownership verification and password recovery remain outside the current scope. Mobile verification used Chrome emulation. Public deployment needs durable account and session storage and deployment-specific cookie, origin, CSRF and rate-limit configuration. The visual design remains provisional pending teammate feedback.
+
+## Chunk 10 planned internal milestones
+
+| Milestone | Planned work |
+| --- | --- |
+| 10.1 | Collect feedback from project teammates. |
+| 10.2 | Finalize UI/UX design, colours and layout. |
+| 10.3 | Implement approved visual design changes. |
+| 10.4 | Implement the PWA. |
+| 10.5 | Run final functionality and responsiveness testing. |
+| 10.6 | Deploy the application. |
+| 10.7 | Confirm readiness for the final laptop demonstration. |
+
+These are internal milestones within Chunk 10. The original master roadmap and task numbering still apply.

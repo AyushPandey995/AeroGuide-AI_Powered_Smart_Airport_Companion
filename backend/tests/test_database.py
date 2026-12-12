@@ -16,7 +16,7 @@ class DatabaseTests(TemporaryDatabase):
     def test_create_tables_indexes_and_foreign_keys_per_connection(self):
         initialize_database(self.engine)
         schema = inspect(self.engine)
-        self.assertEqual(set(schema.get_table_names()), set(SEED_COUNTS))
+        self.assertEqual(set(schema.get_table_names()), set(SEED_COUNTS) | {"users", "auth_sessions"})
         for table, index in {
             "navigation_nodes": "ix_navigation_nodes_airport_floor",
             "navigation_edges": "ix_navigation_edges_airport_to",

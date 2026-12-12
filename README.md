@@ -1,8 +1,10 @@
 # AeroGuide
 
-AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The desktop-first guest workspace connects to the local API and displays the Mumbai Terminal 2 demonstration as an interactive indoor map.
+AeroGuide is a final-year Computer Engineering project for airport navigation and passenger assistance. The desktop-first workspace connects to the local API and displays the Mumbai Terminal 2 demonstration as an interactive indoor map.
 
-Guests can select locations, calculate a route, and follow step-by-step directions on the map. Authentication is approved for a separate run and awaits the explicit instruction "start login". See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
+Sign in with an AeroGuide account or continue as a guest. Both modes open the Home dashboard and offer the same airport navigation features. See [PROGRESS.md](PROGRESS.md) for the approved 10-chunk roadmap and verification results.
+
+The current design, colours and layout are provisional. Chunk 10 includes teammate feedback and visual polish before final testing and deployment. Windows laptop functionality remains the priority, with responsive mobile layouts as a secondary requirement.
 
 ## Stack and prerequisites
 
@@ -39,6 +41,7 @@ In a terminal opened at the AeroGuide root, start the backend.
 
 ```powershell
 Set-Location "C:\Users\ayush\Videos\AeroGuide\backend"
+$env:AEROGUIDE_LOCAL_HTTP_AUTH = '1'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -50,21 +53,38 @@ Set-Location "C:\Users\ayush\Videos\AeroGuide\frontend"
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-- [Guest navigation workspace](http://127.0.0.1:5173/) should display **AeroGuide** and **API connected** when the backend responds.
+- Open [AeroGuide](http://127.0.0.1:5173/). A first visit shows Login. Choose **Register** or **Continue as Guest** to open Home, then select **Airport Navigation**. The shell shows **API connected** when the backend responds.
 - [Health check](http://127.0.0.1:8000/api/health) should return HTTP 200 with `{"status":"ok","database":"connected"}`.
 - [Interactive API documentation](http://127.0.0.1:8000/docs) is available while the backend runs.
 
 From `frontend`, run `npm.cmd run build` to create the production files under `dist/`. Stop the development server before running `npm.cmd run preview`, which uses the same local port.
 
+Use `127.0.0.1` consistently for the browser and API, and keep both servers running during the demonstration. The PowerShell environment setting applies to the backend terminal. The cookie requires HTTPS by default. The local exception requires a loopback URL and loopback server and client addresses. Leave this option off in a public deployment and review trusted origins, cookies, CSRF, rate limiting and durable account and session storage for the deployed domains.
+
 ### Laptop demonstration
 
-1. Open the workspace in Chrome. Select Mumbai Airport, Terminal 2, and Level 4 if the sole available options have not already been selected.
+1. Open AeroGuide in Chrome. Sign in or choose **Continue as Guest**, then open **Airport Navigation**. Select Mumbai Airport, Terminal 2, and Level 4 if the sole available options have not already been selected.
 2. In **Plan a route**, set **Passenger Entrance A** as the start and **Demo Boarding Gate A** as the destination. Use the search fields or a map marker’s **Set as start** or **Set as destination** actions.
 3. Select **Eligible departing passenger** and **Find route**. Gate A is in the screened zone. The map shows the directed route and **5 min 40 sec** of estimated travel time.
 4. Use **Next step** to highlight the walk and simulated screening segments. Try **Fit floor**, **Reset map**, or zoom and pan. On a touch viewport, enable **Explore map** to pan and pinch, then disable it to scroll the page normally.
 5. **Use current location** explains the missing indoor calibration and points to manual selection without prompting for GPS. Passenger settings simulate academic access rules and do not confer airport clearance.
 
 After installing dependencies, both servers and the map run locally without external network access. The two loopback URLs refer to the laptop. Chrome mobile emulation can exercise the responsive layout without exposing a development server to a phone or the local network.
+
+## Accounts and guest access
+
+Registration asks for a full name, email address and password. The application trims and lowercases email addresses before checking uniqueness. Use 15 to 256 characters for a new password. Spaces and Unicode are accepted. Email ownership verification and password recovery are outside the current scope. **My Profile** shows your own account details and offers logout. Account sign-in has no effect on the simulated passenger screening controls.
+
+The server creates an eight-hour session after registration or login. The browser restores it after refresh using the HttpOnly cookie. Logout revokes the session in SQLite. Guest mode stores only a preference flag in browser storage and creates no database account or session.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/auth/register` | Create an account and session. Accepts `full_name`, `email` and `password` and returns HTTP 201. |
+| `POST /api/auth/login` | Check `email` and `password`, then issue a fresh session. |
+| `GET /api/auth/me` | Return the signed-in user's ID, full name, email and session expiration. Returns HTTP 401 when there is no valid session. |
+| `POST /api/auth/logout` | Revoke the submitted session and clear the cookie. Returns HTTP 204. |
+
+The browser sends authentication requests with credentials included. The three POST operations require a trusted `Origin` and the `X-AeroGuide-Request: 1` header to prevent cross-site request forgery. Login and registration expect JSON. Errors contain a code and a readable message. See [ARCHITECTURE.md](ARCHITECTURE.md) for cookie, hash and rate-limit details.
 
 ## Demonstration dataset
 
@@ -153,26 +173,26 @@ FastAPI creates missing tables in `backend/aeroguide.sqlite3` on startup and loa
 
 The database supports multiple airports, terminals, and floors. To add an airport later, place its `dataset.json` in a separate directory under `backend/app/data/airports/`. Use the BOM bundle as a format reference. Keep one airport per bundle, reuse existing category IDs for shared categories, and choose new globally unique IDs prefixed with the airport ID for airport-specific rows. Include source and review information at the level each source supports. Restart the backend and run the tests. Fictional test data belongs in `backend/tests/fixtures/`.
 
-Free Render hosting uses temporary local storage. If the SQLite file is lost at restart, redeploy, or spin-down, AeroGuide can recreate the bundled catalog offline. Feedback and database-only edits cannot be recovered automatically after file loss. [Render free hosting storage limits](https://render.com/docs/free#local-files-lost-on-redeploy)
+Free Render hosting uses temporary local storage. If the SQLite file is lost at restart, redeploy, or spin-down, AeroGuide can recreate the bundled catalog offline. User accounts, sessions, feedback and database-only edits cannot be recovered automatically after file loss. Address account persistence before public deployment. [Render free hosting storage limits](https://render.com/docs/free#local-files-lost-on-redeploy)
 
-Run the database, API, graph, and routing tests from the project root:
+Run the database, authentication, API, graph and routing tests from the project root.
 
 ```powershell
 Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-From `frontend`, run `node --test tests/navigation.test.js` for coordinate, floor ownership, and location fallback tests. The browser smoke test uses Chrome DevTools Protocol with an isolated Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures.
+From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js`. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Use synthetic credentials for verification. Physical mobile testing has not been performed.
 
 ## Folder structure
 
 | Path | Contents |
 | --- | --- |
-| `frontend/src/` | Guest workspace, selectors, Leaflet map, directions, API and location services, and Tailwind stylesheet |
-| `frontend/tests/` | Navigation unit tests and the Chrome smoke test |
+| `frontend/src/` | Account pages, Home, application shell, guest navigation, Leaflet map, and API and location services |
+| `frontend/tests/` | Account and navigation unit tests and the Chrome smoke test |
 | `frontend/index.html`, `frontend/vite.config.js`, `frontend/package.json`, `frontend/package-lock.json` | HTML entry point, tool configuration and frontend dependency versions |
 | `backend/app/` | FastAPI entry point and SQLAlchemy database connection |
-| `backend/app/models/`, `backend/app/services/`, `backend/app/routers/` | Database models, startup seed service, and read-only airport endpoints |
+| `backend/app/models/`, `backend/app/services/`, `backend/app/routers/` | Database models, startup seeding, airport and route APIs, and authentication |
 | `backend/app/data/airports/bom/` | Bundled Mumbai demonstration records |
 | `backend/tests/` | Database, API, reachability, and security tests with isolated fixtures |
 | `backend/.venv/` | Local Python virtual environment |

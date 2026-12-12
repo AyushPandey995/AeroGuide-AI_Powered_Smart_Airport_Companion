@@ -15,8 +15,7 @@ const initialDraft = {
 const idleRoute = { status: 'idle' }
 const selectValid = (options, id) => options?.find((item) => item.id === id) ?? (options?.length === 1 ? options[0] : null)
 
-export default function NavigationPage() {
-  const [airportId, setAirport] = useState('')
+export default function NavigationPage({ airports, airport, onAirport }) {
   const [terminalId, setTerminal] = useState('')
   const [floorId, setFloor] = useState('')
   const [draft, setDraft] = useState(initialDraft)
@@ -24,9 +23,6 @@ export default function NavigationPage() {
   const [step, setStep] = useState(0)
   const [locationHint, setLocationHint] = useState(null)
   const pendingRoute = useRef(null)
-  const health = useResource('health', airportApi.health)
-  const airports = useResource('airports', airportApi.airports)
-  const airport = selectValid(airports.data, airportId)
   const airportKey = airport?.id
   const loadTerminals = useCallback((signal) => airportApi.terminals(airportKey, signal), [airportKey])
   const terminals = useResource(airportKey, loadTerminals)
@@ -71,7 +67,7 @@ export default function NavigationPage() {
 
   function changeAirport(id) {
     clearRoute()
-    setAirport(id)
+    onAirport(id)
     setTerminal('')
     setFloor('')
     setLocationHint(null)
@@ -129,26 +125,7 @@ export default function NavigationPage() {
   }
 
   const mapNotice = floor?.verification_status === 'illustrative' ? floor.label : ''
-  const connection = health.data?.status === 'ok' ? 'API connected'
-    : health.status === 'loading' ? 'Connecting to API…' : 'API unavailable'
-
   return <>
-    <header className="app-header">
-      <div className="brand">
-        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-          <rect width="32" height="32" rx="7" fill="#0F766E" />
-          <path d="M7 23 20 9l3 13-6-4-4 5z" fill="white" />
-          <path d="m10 24 10-15" stroke="#CCFBF1" strokeWidth="1.3" />
-        </svg>
-        <h1>AeroGuide</h1>
-      </div>
-      <div className="header-status">
-        <span className="guest">Guest</span>
-        <span className="connection" role="status"><i data-online={connection === 'API connected'} />{connection}</span>
-        {health.status === 'error' && <button type="button" onClick={health.retry}>Retry API</button>}
-      </div>
-    </header>
-    <main className="workspace">
       <AirportSelectors airports={airports} terminals={terminals} floors={floors}
         airport={airportKey ?? ''} terminal={terminalKey ?? ''} floor={floorKey ?? ''}
         onAirport={changeAirport} onTerminal={changeTerminal} onFloor={setFloor} />
@@ -172,6 +149,5 @@ export default function NavigationPage() {
         <RouteDirections route={route} selectedStep={step} onStep={chooseStep} draft={draft} mapNotice={mapNotice}
           terminalNames={Object.fromEntries((terminals.data ?? []).map((item) => [item.id, item.name]))} />
       </div>
-    </main>
   </>
 }

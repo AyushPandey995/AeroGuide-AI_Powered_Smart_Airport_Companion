@@ -38,7 +38,7 @@ The engine follows supported connections across floors and handles disconnected 
 
 ## Implemented in Chunk 4, Phase B Run 1
 
-The frontend opens the guest navigation workspace directly. On desktop it places the planner, indoor map, and directions side by side. Mobile stacks them and offers an opt-in Explore Map mode for touch gestures. Authentication is independent of route planning and is deferred until the explicit instruction "start login".
+Run 1 opened the guest navigation workspace directly. On desktop it places the planner, indoor map and directions side by side. Mobile stacks them and offers an opt-in Explore Map mode for touch gestures.
 
 React owns the catalog selections, route draft, and selected instruction. The API service uses the existing localhost endpoints. Abort controllers and route request identity checks keep superseded responses from replacing the current view. A change of airport or terminal clears incompatible route inputs. Viewing another floor within an itinerary retains the route. The backend remains authoritative for route calculation and academic screening rules.
 
@@ -46,6 +46,20 @@ Leaflet renders the graph as local SVG vector layers using CRS.Simple. The share
 
 The route panel uses the response’s inclusive edge ranges and node indexes to synchronize manual step selection with the map. The current BOM graph has one floor, no measured distances, and unknown edge accessibility. The location adapter checks for calibration and a verified resolver before using browser geolocation. BOM falls back to manual selection before a permission prompt.
 
+## Implemented in Chunk 4, Phase B Run 2
+
+Login and Registration are standalone pages. Home, Airport Navigation and My Profile share a responsive header, account menu and content layout. The Home dashboard uses the API catalog and shares its selected airport with Navigation. React uses the browser History API for page changes and back/forward navigation. The installed Vite server serves these paths on refresh. My Profile renders only after session resolution for an authenticated user. The map, routing controls and directions remain in the Run 1 workspace.
+
+The startup session check reads `GET /api/auth/me`. Authentication transitions cancel or disregard superseded session checks. Logout clears client account state after server revocation succeeds. The frontend checks expiration and rechecks on returning to a visible tab. The only persistent browser storage entry is an optional guest flag. Airport selection and passenger simulation are independent of the account.
+
+The existing startup initializer creates two additional tables. `users` stores a UUID, full name, normalized unique email, password hash, and creation and update timestamps. `auth_sessions` stores a UUID, user foreign key, unique SHA-256 token digest, and creation, expiration and optional revocation timestamps. The user foreign key and expiration are indexed. Timestamps are integer seconds since the UTC Unix epoch. The existing airport schema stays intact and authentication adds no seed accounts.
+
+The password hash uses Python's scrypt with `N=131072`, `r=8`, `p=1`, a fresh 16-byte random salt, and a 32-byte result. The stored string includes a format version. Verification uses a constant-time digest comparison and performs comparable work for an unknown email. Password length is capped at 256 characters, JSON bodies at 8 KiB, and two concurrent derivations cap hashing memory use. The process-local limiter allows 20 login and 8 registration requests per minute per peer IP. Its counters reset on restart and are independent across workers. Traffic behind a shared proxy may share a rate window.
+
+Each successful registration or login creates a fresh 256-bit random token and revokes any active session supplied with that request. The new token reaches the browser only in the host-only `aeroguide_session` cookie, with `Path=/`, `HttpOnly`, `SameSite=Lax` and an eight-hour maximum age. The server rejects expired and revoked sessions. `Secure` is the default. The local HTTP exception requires `AEROGUIDE_LOCAL_HTTP_AUTH=1`, a loopback URL and loopback server and client addresses. The browser includes credentials in auth API requests. Credentialed CORS allows responses to be read by approved frontend origins. Independent server-side origin and `X-AeroGuide-Request: 1` checks protect all auth mutations against CSRF. Login and registration require a single bounded JSON content length.
+
+Email ownership verification and password recovery are outside this scope. Before public deployment, review SQLite account and session persistence, expired and revoked session retention, distributed rate limiting, and the cookie, CORS and CSRF configuration for the deployed domains. Losing the SQLite file loses users and sessions. Airport data bundled in Git can be seeded again.
+
 ## Planned work
 
-Chunk 4 Run 2 covers account authentication and its verification. Chunks 5–9 cover facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers the PWA, final testing and deployment. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.
+Chunks 5–9 cover facilities, assistance, ticket scanning, flight information and the chatbot. Chunk 10 covers teammate feedback and approved visual changes before the PWA, final testing, deployment and laptop demonstration readiness. The current visuals are provisional. Presentation, application state, API calls and backend logic remain separate to preserve the tested workflows during future redesign. See [PROGRESS.md](PROGRESS.md) for the approved roadmap and current status.
