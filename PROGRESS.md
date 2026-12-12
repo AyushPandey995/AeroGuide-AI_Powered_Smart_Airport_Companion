@@ -6,7 +6,7 @@
 | 1.2 | Create GitHub repository and add project files | Deferred |
 | 1.3 | Initialize React, Vite and Tailwind CSS frontend | Completed |
 | 1.4 | Initialize FastAPI backend and health endpoint | Completed |
-| 1.5 | Connect frontend and backend, verify and commit | Verification passed. Local commit pending. |
+| 1.5 | Connect frontend and backend, verify and commit | Completed |
 | 2 | SQLite database, SQLAlchemy models and sample airport data | Pending |
 | 3 | Dijkstra routing engine and tests | Pending |
 | 4 | Airport selection, interactive indoor maps and step-by-step directions | Pending |
@@ -50,6 +50,7 @@ The requested scope was initialization tasks 1.3–1.5. The initial log called i
 | Status | Work and verification |
 | --- | --- |
 | Passed | The user manually opened `http://127.0.0.1:5173/` and confirmed the **AeroGuide** heading, applied Tailwind styling and **API connected** status. This verified that React rendered the page and the browser reached FastAPI. |
+| Completed | Reviewed the staged files and verified Git ignores virtual environments, installed packages, caches, build output, secret files and the SQLite database. The first local commit, `3d93194bb9ab592404b6c9a355ee6b1ccee65703` (Initialize AeroGuide project foundation), succeeded on `main`. |
 | Deferred | Task 1.2 remains open for GitHub repository creation and adding the project files there. |
 
 ### Overall estimate and cost
