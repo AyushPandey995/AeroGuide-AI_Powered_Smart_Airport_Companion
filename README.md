@@ -10,7 +10,7 @@ The current design, colours and layout are provisional. Chunk 10 includes teamma
 
 - React displays the page. Vite runs the frontend development server and builds the finished files.
 - Tailwind CSS supplies styling utilities.
-- Leaflet renders a local SVG schematic using CRS.Simple. The map uses no online tiles or external assets.
+- Leaflet uses CRS.Simple to display local floor artwork with SVG routes and direction highlights. The map uses no online tiles or external assets.
 - FastAPI defines the HTTP endpoint. Uvicorn runs the FastAPI server.
 - SQLite stores data in a local file. Python already includes SQLite. SQLAlchemy manages database connections.
 - Git tracks changes locally.
@@ -122,11 +122,15 @@ The browser sends authentication requests with credentials included. The three P
 
 The Mumbai demonstration covers Terminal 2, Level 4 only. The dataset contains one floor and has no inter-floor navigation routes. The elevator, escalator, and stair landings are modeled as points on that floor.
 
-The airport identity and Level 4 reference come from official airport information. The original schematic, routes, and facility positions are illustrative and not to scale. Walking distances are unverified, and travel times are illustrative estimates. Follow airport signage and staff instructions when travelling. [CSMIA airport site](https://csmia-mumbai.adaniairports.com/en/) · [Level 4 reference](https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk)
+The airport identity and Level 4 reference come from official airport information. AeroGuide's independently drawn SVG uses the existing demonstration graph. The artwork, routes and facility positions are illustrative. Verified walking distances and verified nontrivial step-free routing are unavailable, and travel times are illustrative estimates. Passenger screening is simulated. Follow airport signage and staff instructions when travelling. [CSMIA airport site](https://csmia-mumbai.adaniairports.com/en/) · [Level 4 reference](https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk)
 
 The map uses relative schematic coordinates. Reliable indoor GPS calibration is unavailable for this demonstration, and the bundle leaves geographic coordinates and calibration empty.
 
-Mumbai is currently the only implemented airport. Official map research is complete for Mumbai T2, Delhi T3 and Bengaluru T2. The approved hybrid expansion is a separate milestone. Reuse permissions and implementation remain pending.
+Mumbai is currently the only implemented airport. The map shows facility markers and labels, route endpoints, the selected route and the current direction step. The graph inspection overlay is available in development at `/navigation?inspect-map=1`. If the floor's map is missing or incompatible, the planner, text directions and facility finder remain available. If the compatible Mumbai artwork fails to load, a labelled legacy schematic is available.
+
+Open **Map legend** for the shared facility symbols, simulated screening, start and destination, and the blue route and violet direction step. Each facility category has a local pictogram and a map-specific colour. Select a marker by mouse, touch or keyboard to read its name and category or send it to the route planner. The planner waits for **Find route** and keeps the current simulation settings. At low zoom, the map prioritizes endpoint, active step and key facility labels. Other labels appear as space permits when zooming in, and marker names remain available on hover or focus.
+
+Official map research is complete for Mumbai T2, Delhi T3 and Bengaluru T2. Official map reuse permissions are pending. Delhi and Bengaluru are planned for later stages of the approved hybrid expansion.
 
 ## Read-only API
 
@@ -214,7 +218,7 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js tests/facility-finder.test.js`. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Use synthetic credentials for verification. Physical mobile testing has not been performed.
+From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js tests/facility-finder.test.js tests/map-assets.test.js`. The alignment test reads the walkable areas and obstacles directly from the SVG and checks every Mumbai edge. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Set `$env:VITE_AEROGUIDE_MAP_FIXTURES = '1'` only in that smoke-test Vite process to enable its fictional floor maps. Use synthetic credentials for verification. Physical mobile testing has not been performed.
 
 ## Folder structure
 

@@ -3,8 +3,8 @@ import { setTimeout as delay } from 'node:timers/promises'
 
 // Connect to a disposable Chrome profile started by the local verification harness.
 const debugging = process.argv[2]
-const origin = 'http://127.0.0.1:5173'
-const api = 'http://127.0.0.1:8000'
+const origin = process.env.AEROGUIDE_SMOKE_FRONTEND ?? 'http://127.0.0.1:5173'
+const api = process.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 const prefix = 'bom-t2-l4-demo-'
 const [tab] = (await (await fetch(`${debugging}/json/list`)).json()).filter((entry) => entry.type === 'page')
 const socket = new WebSocket(tab.webSocketDebuggerUrl)
@@ -21,6 +21,8 @@ let holdPattern = null
 let held = null
 let failRoute = false
 let soloAirportResponse = null
+let overrideFloor = null
+let failArtwork = false
 const finderRequests = []
 let routeRequests = 0
 
@@ -52,7 +54,7 @@ socket.addEventListener('message', ({ data }) => {
     browserErrors.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text)
   }
   if (message.method !== 'Fetch.requestPaused') return
-  const { requestId, request } = message.params
+  const { requestId, request, resourceType } = message.params
   const url = new URL(request.url)
   if (request.method === 'POST' && url.origin === api) {
     if (url.pathname.endsWith('/facilities/nearest') && request.postData) finderRequests.push(JSON.parse(request.postData))
@@ -62,6 +64,16 @@ socket.addEventListener('message', ({ data }) => {
   if (!isLoopback && ['http:', 'https:'].includes(url.protocol)) {
     external.push(request.url)
     resolveInterception('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
+  } else if (failArtwork && resourceType === 'Image' && url.origin === origin && /\/bom-t2-l4\.svg$/.test(url.pathname)) {
+    resolveInterception('Fetch.failRequest', { requestId, errorReason: 'Failed' })
+  } else if (overrideFloor && url.origin === api && url.pathname === '/api/airports/bom/terminals/bom-t2/floors') {
+    resolveInterception('Fetch.fulfillRequest', {
+      requestId, responseCode: 200, body: Buffer.from(JSON.stringify(overrideFloor)).toString('base64'),
+      responseHeaders: [
+        { name: 'Content-Type', value: 'application/json' },
+        { name: 'Access-Control-Allow-Origin', value: origin },
+      ],
+    })
   } else if (soloAirportResponse && url.origin === api && url.pathname === '/api/airports' && request.method === 'GET') {
     resolveInterception('Fetch.fulfillRequest', {
       requestId, responseCode: 200, body: Buffer.from(JSON.stringify(soloAirportResponse)).toString('base64'),
@@ -141,7 +153,8 @@ async function search(selector, value) {
 
 async function key(name, code) {
   for (const type of ['keyDown', 'keyUp']) {
-    await send('Input.dispatchKeyEvent', { type, key: name, windowsVirtualKeyCode: code })
+    const text = name === 'Enter' && type === 'keyDown' ? '\r' : undefined
+    await send('Input.dispatchKeyEvent', { type, key: name, code: name, text, windowsVirtualKeyCode: code })
   }
 }
 
@@ -249,7 +262,63 @@ async function chooseBom() {
   await choose('#Airport', 'bom')
   await choose('#Terminal', 'bom-t2')
   await choose('#Floor', 'bom-t2-l4')
-  await eventually(() => exists('.leaflet-graph-pane svg'), 'BOM Leaflet SVG')
+  await eventually(() => exists('.map-canvas[data-map-ready="true"] .leaflet-artwork-pane img'), 'BOM local SVG artwork')
+  assert.ok(!await exists('.leaflet-graph-pane svg path'), 'passenger map hides graph edges and junctions')
+  assert.ok(await bodyIncludes('Academic demonstration map — illustrative layout, not to scale. Not intended for real-world airport navigation.'))
+}
+
+async function checkArtworkAnchors() {
+  const offsets = await evaluate(() => {
+    const image = document.querySelector('.leaflet-artwork-pane img')
+    const art = image.getBoundingClientRect()
+    const offset = (name, x, y) => {
+      const marker = document.querySelector(`[title="${name}"]`).getBoundingClientRect()
+      return Math.hypot(marker.x + marker.width / 2 - art.x - art.width * x,
+        marker.y + marker.height / 2 - art.y - art.height * y)
+    }
+    const label = document.querySelector('.leaflet-tooltip.facility-label')
+    return [image.naturalWidth, image.naturalHeight, art.width / art.height, Boolean(label?.innerText.trim()),
+      offset('Passenger Entrance A', 0.055, 0.2), offset('Demo Boarding Gate A', 0.805, 0.2)]
+  })
+  assert.deepEqual(offsets.slice(0, 2), [1000, 600])
+  assert.ok(Math.abs(offsets[2] - 1000 / 600) < 0.02)
+  assert.equal(offsets[3], true, 'has readable facility labels on the artwork')
+  assert.ok(offsets.slice(4).every((value) => value < 4), JSON.stringify(offsets))
+}
+
+async function checkWayfindingLegendAndIcons(mobile) {
+  const result = await evaluate(() => {
+    const markers = [...document.querySelectorAll('[data-map-facility]')]
+    const entrance = document.querySelector('[title="Passenger Entrance A"]')
+    const gate = document.querySelector('[title="Demo Boarding Gate A"]')
+    const badge = (marker) => marker.querySelector('.marker-badge')
+    return {
+      count: markers.length,
+      named: markers.every((marker) => marker.getAttribute('aria-label')?.includes(marker.title) &&
+        marker.tabIndex === 0 && !!marker.querySelector('svg path')),
+      colors: [entrance, gate].map((marker) => getComputedStyle(badge(marker)).backgroundColor),
+      iconWidth: badge(entrance).querySelector('svg').getBoundingClientRect().width,
+      labelCount: document.querySelectorAll('.facility-label').length,
+    }
+  })
+  assert.equal(result.count, 41)
+  assert.equal(result.named, true)
+  assert.deepEqual(result.colors, ['rgb(36, 87, 131)', 'rgb(137, 86, 5)'])
+  assert.ok(result.iconWidth >= 17)
+  assert.ok(result.labelCount > 0 && result.labelCount < result.count)
+  if (mobile) await touch('.map-legend summary')
+  else {
+    assert.ok(await evaluate(() => {
+      const summary = document.querySelector('.map-legend summary')
+      summary.focus()
+      return summary === document.activeElement
+    }))
+    await key('Enter', 13)
+  }
+  await eventually(() => exists('.map-legend[open]'), 'legend opens')
+  assert.equal(await evaluate(() => document.querySelectorAll('.map-legend svg path').length), 10)
+  assert.match(await textOf('.map-legend'), /Current direction step.*Simulated screening/s)
+  await click('.map-legend summary')
 }
 
 async function startAtViewport(width, height, mobile) {
@@ -262,6 +331,8 @@ async function startAtViewport(width, height, mobile) {
   assert.ok(await bodyIncludes('Guest'))
   assert.ok(await bodyIncludes('BOM Terminal 2 — academic demonstration, illustrative and not to scale.'))
   await checkLayout(width, mobile)
+  await checkArtworkAnchors()
+  await checkWayfindingLegendAndIcons(mobile)
 }
 
 async function checkScreen(path, heading) {
@@ -670,6 +741,8 @@ function routeRequest(start, destination, preference, eligibility) {
 try {
   await send('Page.enable')
   await send('Runtime.enable')
+  await send('Network.enable')
+  await send('Network.setCacheDisabled', { cacheDisabled: true })
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] })
   await send('Browser.setPermission', { permission: { name: 'geolocation' }, setting: 'denied', origin })
   await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -685,6 +758,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
     await eventually(() => evaluate((wanted) => innerWidth === wanted, width), 'desktop resize')
     await checkLayout(width, false)
+    await checkArtworkAnchors()
     assert.equal((await mapWidth()) > originalWidth, width === 1920)
   }
   const markerSize = () => evaluate(() => document.querySelector('[title="Passenger Entrance A"]').getBoundingClientRect().x)
@@ -705,6 +779,16 @@ try {
   assert.ok(await exists('#start-node option[value="bom-t2-l4-demo-facility-entrance-a"]'))
   await choose('[aria-label="Map facility filter"]', '')
   await eventually(() => exists('[title="Passenger Entrance A"]'), 'restore marker')
+  const beforeMarkerSelection = routeRequests
+  await evaluate(() => document.querySelector('[title="Demo Boarding Gate A"]').focus())
+  await key('Enter', 13)
+  await eventually(() => exists('[title="Demo Boarding Gate A"][aria-pressed="true"]'), 'keyboard selects the gate marker')
+  assert.equal(await evaluate(() => document.activeElement.title), 'Demo Boarding Gate A')
+  await byText('Set as destination')
+  await eventually(() => evaluate((id) => document.querySelector('#destination-node').value === id,
+    prefix + 'facility-gate-a'), 'marker destination selection')
+  assert.equal(routeRequests, beforeMarkerSelection)
+  assert.ok(await evaluate(() => document.querySelector('input[value="landside_only"]').checked))
   const marker = await evaluate(() => {
     const marker = document.querySelector('[title="Passenger Entrance A"]')
     marker.scrollIntoView({ block: 'center' })
@@ -731,6 +815,8 @@ try {
   await checkEndpointAlignment()
   await byText('Next step')
   assert.deepEqual(await evaluate(() => [...document.querySelectorAll('[data-step-edge]')].map((x) => +x.dataset.stepEdge)), [0, 1, 2, 3, 4, 5])
+  assert.equal(await evaluate(() => document.querySelector('[data-route-edge]').getAttribute('stroke')), '#1D4ED8')
+  assert.equal(await evaluate(() => document.querySelector('[data-step-edge]').getAttribute('stroke')), '#6D28D9')
   await byText('Next step')
   assert.deepEqual(await evaluate(() => [...document.querySelectorAll('[data-step-edge]')].map((x) => +x.dataset.stepEdge)), [6])
   await byText('Previous step')
@@ -824,6 +910,12 @@ try {
     assert.ok(await exists('.map-canvas.leaflet-container[data-exploring="false"]'))
     await eventually(async () => !(await exists('.map-canvas.leaflet-touch-drag')), 'page scroll mode restores after exploring')
     await byText('Fit floor')
+    const beforeTouch = routeRequests
+    await touch('[title="Charging Station A"]')
+    await eventually(() => exists('[title="Charging Station A"][aria-pressed="true"]'), 'touch selects the charging marker')
+    assert.equal(await evaluate(() => document.querySelector('.facility-detail h3')?.textContent), 'Charging Station A')
+    assert.equal(routeRequests, beforeTouch)
+    await click('[aria-label="Close location details"]')
     await click('[aria-controls="planner-body"]')
     await choose('#start-node', prefix + 'facility-entrance-b')
     await choose('#destination-node', prefix + 'facility-gate-f')
@@ -845,9 +937,30 @@ try {
   await eventually(() => evaluate(() => location.search === '?catalog=single' &&
     document.querySelector('#Airport')?.options.length === 1 &&
     document.querySelector('#Airport')?.value === 'bom' && document.querySelector('#Terminal')?.value === 'bom-t2' &&
-    document.querySelector('#Floor')?.value === 'bom-t2-l4' && !!document.querySelector('.leaflet-graph-pane svg')),
+    document.querySelector('#Floor')?.value === 'bom-t2-l4' &&
+    !!document.querySelector('.map-canvas[data-map-ready="true"] .leaflet-artwork-pane img')),
   'automatic airport, terminal and floor selection')
   console.log('A singleton catalog auto-selected the actual BOM identity, Terminal 2 and Level 4 and opened the map.')
+
+  await send('Page.navigate', { url: `${origin}/navigation?inspect-map=1` })
+  await eventually(() => exists('.map-canvas[data-map-ready="true"] .leaflet-graph-pane svg path'), 'explicit development graph overlay')
+  failArtwork = true
+  await send('Page.navigate', { url: `${origin}/navigation?fallback=1` })
+  await eventually(async () => await bodyIncludes('Legacy demonstration schematic') &&
+    await exists('.map-canvas[data-map-ready="true"] .leaflet-graph-pane svg path'), 'compatible legacy fallback')
+  assert.equal(await evaluate(() => document.querySelectorAll('.leaflet-map-pane').length), 1)
+  failArtwork = false
+
+  const floorRecords = await (await fetch(`${api}/api/airports/bom/terminals/bom-t2/floors`)).json()
+  overrideFloor = floorRecords.map((floor) => ({ ...floor, map_asset_key: 'unregistered-artwork' }))
+  await send('Page.navigate', { url: `${origin}/navigation?asset=missing` })
+  await eventually(() => bodyIncludes('Map unavailable for this floor'), 'unknown floor asset rejected')
+  await choose('#start-node', prefix + 'facility-entrance-a')
+  await choose('#destination-node', prefix + 'landside-west')
+  await find()
+  await checkRoute('0 min 15 sec', 3, 0)
+  assert.ok(!await exists('.leaflet-map-pane'), 'unavailable art leaves no stale map or overlays')
+  console.log('Map artwork, facility anchor alignment, development overlay, compatible legacy fallback and text-only missing-map routing passed.')
   assert.deepEqual(external, [])
   assert.deepEqual(browserErrors, [])
   console.log('Non-loopback requests blocked throughout; app attempted no external HTTP requests. No uncaught browser errors.')

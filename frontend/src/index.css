@@ -151,10 +151,11 @@ legend { padding-inline: 4px; font-weight: 600; }
   position: absolute;
   inset: 0;
   font: inherit;
-  background-color: var(--map);
-  background-image: radial-gradient(circle, #d7e2ed 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-color: #f9fafb;
 }
+.map-canvas[data-map-ready="false"] { visibility: hidden; }
+.map-loading, .map-disclaimer { margin: 0; padding: 10px 14px; color: var(--muted); font-size: 13px; }
+.map-disclaimer { border-top: 1px solid #e2e8f0; }
 .map-controls {
   position: absolute;
   z-index: 800;
@@ -172,20 +173,41 @@ legend { padding-inline: 4px; font-weight: 600; }
 .marker-badge, .legend-symbol {
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
-  color: #173251;
-  background: white;
-  border: 2px solid #71859c;
-  border-radius: 7px;
-  font-size: 11px;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: var(--marker-tone, #46556a);
+  border: 2px solid white;
+  border-radius: 50%;
+  font-size: 12px;
   font-weight: 750;
 }
 .marker-badge { box-shadow: 0 1px 3px #10243a45; }
-.selected-marker .marker-badge { outline: 3px solid var(--step); outline-offset: 2px; }
+.marker-badge svg, .legend-symbol svg {
+  width: 84%;
+  height: 84%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-marker:focus-visible .marker-badge, .selected-marker .marker-badge {
+  outline: 3px solid var(--route);
+  outline-offset: 2px;
+}
+.tone-boarding { --marker-tone: #895605; }
+.tone-dining { --marker-tone: #a3431b; }
+.tone-shopping { --marker-tone: #85446f; }
+.tone-water { --marker-tone: #09657f; }
+.tone-utilities { --marker-tone: #21664b; }
+.tone-wayfinding { --marker-tone: #245783; }
+.tone-medical { --marker-tone: #a23740; }
+.tone-security { --marker-tone: #963e43; }
+.tone-vertical { --marker-tone: #39465a; }
+.tone-neutral { --marker-tone: #4a586b; }
 .start { color: white; background: var(--start); border-color: var(--start); border-radius: 50%; }
 .end { color: white; background: var(--end); border-color: var(--end); }
-.checkpoint { color: var(--warning); background: var(--warning-bg); border-color: #b45309; }
 .facility-label.leaflet-tooltip {
   max-width: 170px;
   overflow: hidden;
@@ -198,16 +220,25 @@ legend { padding-inline: 4px; font-weight: 600; }
 .direction-arrow span { display: block; }
 .map-legend {
   flex-shrink: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding: 8px 12px;
+  padding: 0 12px;
   border-top: 1px solid var(--border);
   font-size: 12px;
 }
+.map-legend summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.map-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding-bottom: 10px;
+}
 .map-legend li { display: flex; align-items: center; gap: 5px; }
-.legend-symbol { width: 18px; height: 18px; font-size: 10px; }
+.legend-symbol { width: 21px; height: 21px; font-size: 10px; }
 .legend-line { width: 23px; border-top: 3px solid var(--route); border-radius: 2px; }
 .legend-line.active { border-top: 5px solid var(--step); }
 .facility-detail {

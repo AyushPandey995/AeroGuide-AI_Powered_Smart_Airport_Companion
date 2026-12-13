@@ -154,6 +154,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
           onLocate={async () => setLocationHint(await suggestStartingNode({ calibration: floor?.calibration_json }))}
           onOpenLocation={() => document.getElementById('start-node-search')?.focus()} />
         {graph.data && floor ? <IndoorMap graph={graph.data} options={options} floor={floor} route={route}
+          airportId={airportKey} terminalId={terminalKey}
           step={step} start={draft.start} destination={draft.destination} onStart={setStart}
           onDestination={(destination) => updateDraft({ destination })} />
           : <section className="panel map-placeholder" aria-label="Indoor map">

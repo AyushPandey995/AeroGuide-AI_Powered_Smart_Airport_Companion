@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { floorRouteSegments, passengerLocations, toMapPoint } from '../src/components/map/schematic.js'
+import { floorRouteSegments, passengerLocations } from '../src/components/map/schematic.js'
+import { createMapCoordinates } from '../src/components/map/mapCoordinates.js'
 import { suggestStartingNode } from '../src/services/location.js'
 
 const dataset = JSON.parse(readFileSync(new URL('../../backend/app/data/airports/bom/dataset.json', import.meta.url)))
 
 test('schematic maps all four corners and actual Mumbai endpoints', () => {
+  const { toMapPoint } = createMapCoordinates(1000, 600)
   assert.deepEqual([
     toMapPoint({ x: 0, y: 0 }), toMapPoint({ x: 1, y: 0 }),
     toMapPoint({ x: 0, y: 1 }), toMapPoint({ x: 1, y: 1 }),
