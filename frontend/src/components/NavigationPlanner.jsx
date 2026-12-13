@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import LocationPicker from './LocationPicker.jsx'
+import PassengerSimulation from './PassengerSimulation.jsx'
 
 export default function NavigationPlanner({
   options, draft, onStart, onDestination, onSwap, onChange, onFind, onClear, onLocate,
   locationHint, stepFreeUnavailable, result, canFind, onOpenLocation,
 }) {
   const [expanded, setExpanded] = useState(true)
-  const screenedStart = draft.start?.node.access_zone === 'screened'
-  const eligible = draft.eligibility === 'eligible_departure'
   return <section className="panel planner" data-expanded={expanded} aria-labelledby="planner-title">
     <div className="panel-title">
       <h2 id="planner-title">Plan a route</h2>
@@ -36,22 +35,8 @@ export default function NavigationPlanner({
         {stepFreeUnavailable && 'Step-free routes are unavailable on this floor because edge status is unknown. '}
         Shortest-distance optimization is unavailable.
       </p>
-      <fieldset>
-        <legend>Passenger simulation</legend>
-        <label className="check-row"><input type="radio" name="eligibility" value="landside_only" checked={!eligible}
-          onChange={() => onChange({ eligibility: 'landside_only', confirmedScreened: false })} /> Landside only</label>
-        <label className="check-row"><input type="radio" name="eligibility" value="eligible_departure" checked={eligible}
-          onChange={() => onChange({ eligibility: 'eligible_departure', confirmedScreened: false })} /> Eligible departing passenger</label>
-        {screenedStart && eligible && <label className="check-row">
-          <input type="checkbox" checked={draft.confirmedScreened}
-            onChange={(event) => onChange({ confirmedScreened: event.target.checked })} />
-          Already screened in this simulation
-        </label>}
-        {screenedStart && !eligible && <p className="warning-text">A screened starting point requires an eligible passenger and explicit confirmation.</p>}
-        {!screenedStart && draft.destination?.node.access_zone === 'screened' && !eligible &&
-          <p className="warning-text">The destination is in a screened area.</p>}
-        <p className="muted">Academic simulation only. This does not grant airport clearance.</p>
-      </fieldset>
+      <PassengerSimulation draft={draft} onChange={onChange}
+        screenedDestination={draft.destination?.node.access_zone === 'screened'} />
       <div className="planner-tools">
         <button className="primary" type="submit" disabled={!canFind || result.status === 'loading'}>Find route</button>
         <button type="button" onClick={onClear} disabled={result.status === 'idle'}>Clear route</button>

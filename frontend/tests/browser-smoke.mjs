@@ -21,12 +21,21 @@ let holdPattern = null
 let held = null
 let failRoute = false
 let soloAirportResponse = null
+const finderRequests = []
+let routeRequests = 0
 
 function send(method, params = {}) {
   const id = ++serial
   return new Promise((resolve, reject) => {
     responses.set(id, { resolve, reject })
     socket.send(JSON.stringify({ id, method, params }))
+  })
+}
+
+function resolveInterception(method, params) {
+  // Chrome can cancel a paused request before it receives the continuation.
+  send(method, params).catch((error) => {
+    if (!/Invalid (InterceptionId|requestId)|not found/i.test(error.message)) browserErrors.push(error.message)
   })
 }
 
@@ -45,12 +54,16 @@ socket.addEventListener('message', ({ data }) => {
   if (message.method !== 'Fetch.requestPaused') return
   const { requestId, request } = message.params
   const url = new URL(request.url)
+  if (request.method === 'POST' && url.origin === api) {
+    if (url.pathname.endsWith('/facilities/nearest') && request.postData) finderRequests.push(JSON.parse(request.postData))
+    if (url.pathname.endsWith('/routes/calculate')) routeRequests++
+  }
   const isLoopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
   if (!isLoopback && ['http:', 'https:'].includes(url.protocol)) {
     external.push(request.url)
-    void send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
+    resolveInterception('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
   } else if (soloAirportResponse && url.origin === api && url.pathname === '/api/airports' && request.method === 'GET') {
-    void send('Fetch.fulfillRequest', {
+    resolveInterception('Fetch.fulfillRequest', {
       requestId, responseCode: 200, body: Buffer.from(JSON.stringify(soloAirportResponse)).toString('base64'),
       responseHeaders: [
         { name: 'Content-Type', value: 'application/json' },
@@ -62,9 +75,9 @@ socket.addEventListener('message', ({ data }) => {
     holdPattern = null
   } else if (failRoute && request.method === 'POST') {
     failRoute = false
-    void send('Fetch.failRequest', { requestId, errorReason: 'ConnectionReset' })
+    resolveInterception('Fetch.failRequest', { requestId, errorReason: 'ConnectionReset' })
   } else {
-    void send('Fetch.continueRequest', { requestId })
+    resolveInterception('Fetch.continueRequest', { requestId })
   }
 })
 
@@ -130,6 +143,18 @@ async function key(name, code) {
   for (const type of ['keyDown', 'keyUp']) {
     await send('Input.dispatchKeyEvent', { type, key: name, windowsVirtualKeyCode: code })
   }
+}
+
+async function touch(selector) {
+  const point = await evaluate((selector) => {
+    const element = document.querySelector(selector)
+    element.scrollIntoView({ block: 'center' })
+    const rect = element.getBoundingClientRect()
+    return { x: rect.left + rect.width / 2 - visualViewport.offsetLeft,
+      y: rect.top + rect.height / 2 - visualViewport.offsetTop }
+  }, selector)
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
 async function markerBox(scroll = true) {
@@ -262,6 +287,232 @@ async function fillAccount(email, password, name) {
   }
 }
 
+const simulationStatus = () => textOf('.facility-search-action strong')
+const resultNames = () => evaluate(() => [...document.querySelectorAll('.facility-card h3')].map((node) => node.textContent))
+
+async function chooseFinderLocation(id, label = '', method = 'pointer') {
+  const input = '#facility-start-search'
+  await eventually(() => evaluate((selector) => {
+    const field = document.querySelector(selector)
+    if (!field || field.disabled) return false
+    field.focus()
+    field.click()
+    return true
+  }, input), 'open starting-location picker')
+  await search(input, label)
+  const option = `[role="option"][data-location-key="${id}"]`
+  await eventually(() => exists(option), 'matching starting-location option')
+  if (method === 'touch') await touch(option)
+  else await click(option)
+  await eventually(() => evaluate((selector) => {
+    const field = document.querySelector(selector)
+    return field.value && field.getAttribute('aria-expanded') === 'false'
+  }, input), 'selected starting location')
+}
+
+async function chooseFinderOrigin(name = 'entrance-a', method) {
+  await choose('#Airport', 'bom')
+  await choose('#Terminal', 'bom-t2')
+  await choose('#Floor', 'bom-t2-l4')
+  await chooseFinderLocation(prefix + 'facility-' + name,
+    name === 'gate-a' ? 'Demo Boarding Gate A' : 'Passenger Entrance A', method)
+}
+
+async function chooseFinderCategory(name) {
+  if (!await exists('.facility-category-list[open]')) await click('.facility-category-list summary')
+  await search('#facility-category-search', name)
+  await byText(name)
+}
+
+async function checkFinderStatusLayout(mobile) {
+  const layout = await evaluate(() => {
+    const button = document.querySelector('.facility-search-action button').getBoundingClientRect()
+    const status = document.querySelector('.facility-search-action p').getBoundingClientRect()
+    const width = document.documentElement.clientWidth
+    return { width, scrollWidth: document.documentElement.scrollWidth,
+      overflow: [...document.querySelectorAll('body *')].map((node) => ({
+        name: node.id || node.getAttribute('class') || node.localName, right: node.getBoundingClientRect().right,
+      })).filter(({ right }) => right > width + 1).slice(0, 10),
+      beside: status.left >= button.right && status.top < button.bottom,
+      below: status.top >= button.bottom && status.top - button.bottom <= 16, touch: button.height }
+  })
+  assert.equal(layout.scrollWidth, layout.width, JSON.stringify(layout))
+  assert.ok(mobile ? layout.below && layout.touch >= 44 : layout.beside, JSON.stringify(layout))
+}
+
+async function chromeFacilityFlow() {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false })
+  await send('Page.navigate', { url: `${origin}/home` })
+  await checkScreen('/home', 'Welcome to AeroGuide, guest')
+  await click('main a[href="/facilities"]')
+  await checkScreen('/facilities', 'Find Facilities')
+  await checkFinderStatusLayout(false)
+  assert.deepEqual(await evaluate(() => [...document.querySelectorAll('.finder-form h2')].map((item) => item.textContent)),
+    ['1. Where are you?', '2. What are you looking for?', '3. Passenger status'])
+  assert.ok(!await exists('.finder-advanced[open]'))
+  assert.ok((await textOf('.finder-advanced summary')).includes('All terminals · Fastest'))
+  await chooseFinderOrigin()
+  await click('.finder-location-control button:first-of-type')
+  assert.equal(await evaluate(() => document.querySelector('#facility-start-search').value), '')
+  await click('#facility-start-search')
+  await search('#facility-start-search', 'No such location')
+  await eventually(() => bodyIncludes('No matching locations'), 'no location matches')
+  await search('#facility-start-search', 'Passenger Entrance A')
+  await eventually(() => exists('[data-location-key="bom-t2-l4-demo-facility-entrance-a"]'), 'filtered location')
+  await key('ArrowDown', 40)
+  assert.ok(await evaluate(() => !!document.querySelector('#facility-start-search').getAttribute('aria-activedescendant')))
+  await key('Enter', 13)
+  await eventually(() => evaluate(() => document.querySelector('#facility-start-search').value === 'Passenger Entrance A' &&
+    document.querySelector('#facility-start-search').getAttribute('aria-expanded') === 'false'), 'keyboard commits location')
+  await byText('Use current location')
+  await eventually(() => bodyIncludes('Indoor positioning is unavailable'), 'manual fallback')
+  assert.equal(await evaluate(() => window.__gpsCalls), 0)
+  await byText('Choose manually')
+  assert.equal(await evaluate(() => document.activeElement.id), 'facility-start-search')
+
+  await byText('Washrooms')
+  assert.ok(await evaluate(() => [...document.querySelectorAll('.finder-category-card')]
+    .some((item) => item.textContent.trim() === 'Washrooms' && item.getAttribute('aria-pressed') === 'true')))
+  await click('.facility-category-list summary')
+  assert.equal(await evaluate(() => document.querySelectorAll('.facility-group-buttons button').length), 28)
+  const attemptsBeforeKeyboard = finderRequests.length
+  assert.ok(await evaluate(() => {
+    const button = document.querySelector('.facility-search-action button')
+    button.focus()
+    return document.activeElement === button && !button.disabled
+  }), 'Search is enabled and keyboard focused')
+  await send('Input.dispatchKeyEvent', {
+    type: 'keyDown', code: 'Enter', key: 'Enter', text: '\r', windowsVirtualKeyCode: 13,
+  })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'Enter', key: 'Enter', windowsVirtualKeyCode: 13 })
+  await eventually(() => finderRequests.length > attemptsBeforeKeyboard, 'keyboard submits finder search')
+  await eventually(async () => (await resultNames()).length === 3, 'grouped washroom results')
+  assert.equal(finderRequests.at(-1).category_ids.length, 3)
+  await chooseFinderCategory('Charging station')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).includes('Charging Station A'), 'landside charging result')
+  assert.deepEqual(await resultNames(), ['Charging Station A'])
+
+  await chooseFinderCategory('Boarding gate')
+  await byText('Search')
+  await eventually(() => bodyIncludes('No reachable facilities found'), 'landside-only gate outcome')
+  assert.ok(await bodyIncludes('Some airport facilities may be beyond security'))
+  assert.ok(await bodyIncludes('Your settings are unchanged'))
+  assert.ok(!(await textOf('.facility-panel[aria-labelledby]')).includes('Demo Boarding Gate A'))
+  assert.deepEqual(await resultNames(), [])
+  assert.equal(await simulationStatus(), 'Landside only · Unscreened')
+  assert.deepEqual(finderRequests.at(-1).simulation, { eligibility: 'landside_only', initial_screening_state: 'unscreened' })
+  const attempts = finderRequests.length
+  await delay(180)
+  assert.equal(finderRequests.length, attempts)
+  assert.ok(await evaluate(() => document.querySelector('input[value="landside_only"]').checked))
+  await click('.finder-passenger-card:has([value="eligible_departure"])')
+  assert.equal(await simulationStatus(), 'Eligible departure · Unscreened')
+  assert.ok(await bodyIncludes('Not yet screened'))
+  assert.ok(!await bodyIncludes('Some airport facilities may be beyond security'))
+  assert.equal(finderRequests.length, attempts)
+  await byText('Search')
+  await eventually(async () => (await resultNames()).length === 5, 'first page of eligible gates')
+  assert.deepEqual(finderRequests.at(-1).simulation, { eligibility: 'eligible_departure', initial_screening_state: 'unscreened' })
+  assert.ok(await bodyIncludes('Simulated checkpoint required'))
+  holdPattern = /\/facilities\/nearest$/
+  await byText('Show more')
+  await eventually(() => held, 'stale pagination request')
+  await chooseFinderCategory('Charging station')
+  await releaseHeld()
+  assert.deepEqual(await resultNames(), [])
+  assert.ok(!await bodyIncludes('Some airport facilities may be beyond security'))
+  await chooseFinderCategory('Boarding gate')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).length === 5, 'reset pagination')
+  await byText('Show more')
+  await eventually(async () => (await resultNames()).length === 6, 'all six eligible gates')
+  assert.equal(new Set(await resultNames()).size, 6)
+  assert.equal(finderRequests.at(-1).offset, 5)
+
+  await chooseFinderCategory('Charging station')
+  await click('.finder-advanced summary')
+  assert.ok(await exists('.finder-advanced[open]'))
+  await choose('#facility-preference', 'step_free')
+  await click('.finder-advanced summary')
+  assert.ok(!await exists('.finder-advanced[open]'))
+  assert.ok((await textOf('.finder-advanced summary')).includes('All terminals · Step-free'))
+  await byText('Search')
+  await eventually(() => bodyIncludes('No permitted step-free route'), 'step-free unavailable')
+  assert.ok(!await bodyIncludes('Some airport facilities may be beyond security'))
+  await click('.finder-advanced summary')
+  await choose('#facility-preference', 'fastest')
+  await click('.finder-advanced summary')
+  failRoute = true
+  await byText('Search')
+  await eventually(() => bodyIncludes('Cannot reach the local AeroGuide API'), 'finder network error')
+  assert.ok(!await bodyIncludes('Some airport facilities may be beyond security'))
+  await byText('Retry search')
+  await eventually(async () => (await resultNames()).length === 2, 'eligible charging after retry')
+  assert.deepEqual(await resultNames(), ['Charging Station A', 'Charging Station B'])
+  assert.ok(await bodyIncludes('55 sec estimated'))
+  assert.ok(await bodyIncludes('5 min 40 sec estimated'))
+
+  const routesBefore = routeRequests
+  await click('[aria-label="Navigate to Charging Station B"]')
+  await eventually(() => evaluate((prefix) => location.pathname === '/navigation' &&
+    document.querySelector('#start-node')?.value === prefix + 'facility-entrance-a' &&
+    document.querySelector('#destination-node')?.value === prefix + 'facility-charging-east', prefix), 'prefilled navigator')
+  assert.equal(routeRequests, routesBefore, 'handoff must not calculate automatically')
+  await find()
+  await eventually(() => bodyIncludes('5 min 40 sec'), 'confirmed charging route')
+  assert.ok(await exists('[data-route-edge]'))
+  await byText('Next step')
+  assert.ok(await exists('[data-step-edge]'))
+  assert.equal(await evaluate(() => document.querySelectorAll('.leaflet-map-pane').length), 1)
+  await evaluate(() => history.back())
+  await checkScreen('/facilities', 'Find Facilities')
+  await evaluate(() => history.forward())
+  await eventually(() => evaluate(() => location.pathname === '/navigation' &&
+    document.querySelector('#start-node')?.value === ''), 'handoff consumed on forward navigation')
+  const previous = await evaluate(() => performance.timeOrigin)
+  await send('Page.reload')
+  await eventually(() => evaluate((time) => time !== performance.timeOrigin &&
+    document.querySelector('#start-node')?.value === '', previous), 'handoff cleared on reload')
+
+  await click('nav a[href="/facilities"]')
+  await checkScreen('/facilities', 'Find Facilities')
+  await choose('#Airport', 'test-fictional')
+  await choose('#Terminal', 'test-fictional-t2')
+  await choose('#Floor', 'test-fictional-ground')
+  await chooseFinderLocation('test-fictional-g0')
+  await chooseFinderCategory('Fictional test amenity')
+  await click('.finder-advanced summary')
+  await choose('#facility-destination-terminal', 'test-fictional-t2')
+  await choose('#facility-destination-floor', 'test-fictional-ground')
+  await click('.finder-advanced summary')
+  assert.ok((await textOf('.finder-advanced summary')).includes('Level 0'))
+  await byText('Search')
+  await eventually(() => bodyIncludes('No matching facilities'), 'no matching destination scope')
+  assert.ok(!await bodyIncludes('Some airport facilities may be beyond security'))
+
+  for (const [width, height, mobile] of [[1920, 1080, false], [360, 800, true], [390, 844, true]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile })
+    await chooseFinderOrigin('entrance-a', mobile ? 'touch' : undefined)
+    await checkFinderStatusLayout(mobile)
+    await chooseFinderCategory('Entrance')
+    if (mobile) await touch('.facility-search-action button')
+    else await byText('Search')
+    await eventually(() => bodyIncludes('Already here'), 'zero-cost finder result')
+    assert.equal((await resultNames())[0], 'Passenger Entrance A')
+  }
+  await chooseFinderOrigin('gate-a')
+  await click('input[value="eligible_departure"]')
+  await click('input[type="checkbox"]')
+  assert.equal(await simulationStatus(), 'Eligible departure · Screened')
+  await chooseFinderCategory('Entrance')
+  await byText('Search')
+  await eventually(() => bodyIncludes('No reachable facilities found'), 'no screened-to-landside transition')
+  assert.equal(finderRequests.at(-1).simulation.initial_screening_state, 'screened')
+  console.log('Finder guest flow, groups, ranking, stale pagination, empty outcomes, simulation status, retry and one-time planner handoff passed at all four viewports.')
+}
+
 async function chromeAccountFlow() {
   const email = 'demo.traveller@example.test'
   const password = 'Temporary demo café 🛫 password'
@@ -292,6 +543,17 @@ async function chromeAccountFlow() {
   const lifetime = session.expires - Date.now() / 1000
   assert.ok(lifetime <= 28800 && lifetime > 28770, 'cookie lifetime is eight hours')
   assert.deepEqual(await evaluate(() => [document.cookie, localStorage.length, sessionStorage.length]), ['', 0, 0])
+
+  await click('nav a[href="/facilities"]')
+  await checkScreen('/facilities', 'Find Facilities')
+  await chooseFinderOrigin()
+  await chooseFinderCategory('Charging station')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).includes('Charging Station A'), 'authenticated finder result')
+  assert.deepEqual(await resultNames(), ['Charging Station A'])
+  assert.equal(await simulationStatus(), 'Landside only · Unscreened')
+  await click('nav a[href="/home"]')
+  await checkScreen('/home', 'Welcome, Demo')
 
   await click('main a[href="/navigation"]')
   await chooseBom()
@@ -415,6 +677,7 @@ try {
   })
 
   await chromeAccountFlow()
+  await chromeFacilityFlow()
   await startAtViewport(1366, 768, false)
   const mapWidth = () => evaluate(() => document.querySelector('.map-canvas').clientWidth)
   const originalWidth = await mapWidth()

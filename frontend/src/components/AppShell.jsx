@@ -40,6 +40,7 @@ export default function AppShell({ path, account, navigate, logout, logoutState,
       <nav className="app-nav" aria-label="Main navigation">
         <PageLink href="/home" navigate={openPage} aria-current={path === '/home' ? 'page' : undefined}>Home</PageLink>
         <PageLink href="/navigation" navigate={openPage} aria-current={path === '/navigation' ? 'page' : undefined}>Airport Navigation</PageLink>
+        <PageLink href="/facilities" navigate={openPage} aria-current={path === '/facilities' ? 'page' : undefined}>Find Facilities</PageLink>
         {authed && <PageLink href="/profile" navigate={openPage}
           aria-current={path === '/profile' ? 'page' : undefined}>My Profile</PageLink>}
       </nav>

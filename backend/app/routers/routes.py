@@ -29,6 +29,8 @@ ERRORS = {
     "NO_ROUTE_FOR_PREFERENCE": (409, "No permitted route meets the step-free preference."),
     "DISTANCE_UNAVAILABLE": (409, "Shortest-distance routing is unavailable."),
     "ROUTING_UNAVAILABLE": (503, "The routing graph is currently unavailable."),
+    "DESTINATION_SCOPE_NOT_FOUND": (404, "The destination scope was not found in this airport."),
+    "INVALID_FACILITY_CATEGORY": (422, "Choose supported facility categories."),
 }
 PUBLIC_REQUEST_FIELDS = {
     ("airport_id",), ("start_node_id",), ("destination_node_id",), ("preference",), ("simulation",),
@@ -122,6 +124,8 @@ def route_error(code: str, field: str | None = None) -> JSONResponse:
 
 
 class RouteValidationHandler(APIRoute):
+    public_request_fields = PUBLIC_REQUEST_FIELDS
+
     def get_route_handler(self):
         handler = super().get_route_handler()
 
@@ -133,7 +137,7 @@ class RouteValidationHandler(APIRoute):
             except RequestValidationError as error:
                 location = tuple(error.errors()[0]["loc"][1:])
                 # Never echo request values or arbitrary keys in validation responses.
-                field = ".".join(location) if location in PUBLIC_REQUEST_FIELDS else None
+                field = ".".join(location) if location in self.public_request_fields else None
                 return route_error("INVALID_REQUEST", field)
             except HTTPException as error:
                 # FastAPI reports body decoding failures, such as malformed UTF-8, as HTTP 400.

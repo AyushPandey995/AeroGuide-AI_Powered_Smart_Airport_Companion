@@ -12,6 +12,8 @@ const errors = {
   NO_ROUTE: 'No permitted route connects these locations in that direction.',
   NO_ROUTE_FOR_PREFERENCE: 'No permitted step-free route connects these locations.',
   DISTANCE_UNAVAILABLE: 'Shortest-distance routing is unavailable for this demonstration.',
+  DESTINATION_SCOPE_NOT_FOUND: 'Choose a destination terminal and level from this airport.',
+  INVALID_FACILITY_CATEGORY: 'Choose an available facility category.',
   ROUTING_UNAVAILABLE: 'Routing is temporarily unavailable. Try again.',
 }
 
@@ -24,11 +26,12 @@ async function request(path, signal, payload) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new Error('Cannot reach the local AeroGuide API. Check that the backend is running.')
+    throw Object.assign(new Error('Cannot reach the local AeroGuide API. Check that the backend is running.'), { retryable: true })
   }
   const data = await response.json().catch(() => null)
   if (!response.ok || data === null) {
-    throw new Error(errors[data?.error?.code] ?? 'The requested data could not be loaded. Try again.')
+    throw Object.assign(new Error(errors[data?.error?.code] ?? 'The requested data could not be loaded. Try again.'),
+      { retryable: response.status >= 500 })
   }
   return data
 }
@@ -41,5 +44,7 @@ export const airportApi = {
   nodes: (airport, terminal, floor, signal) => request(`${floorPath(airport, terminal, floor)}/navigation-nodes`, signal),
   edges: (airport, terminal, floor, signal) => request(`${floorPath(airport, terminal, floor)}/navigation-edges`, signal),
   facilities: (airport, terminal, floor, signal) => request(`${floorPath(airport, terminal, floor)}/facilities`, signal),
+  facilityCategories: (airport, signal) => request(`${airportPath(airport)}/facility-categories`, signal),
+  nearestFacilities: (airport, payload, signal) => request(`${airportPath(airport)}/facilities/nearest`, signal, payload),
   route: (airport, payload, signal) => request(`${airportPath(airport)}/routes/calculate`, signal, payload),
 }

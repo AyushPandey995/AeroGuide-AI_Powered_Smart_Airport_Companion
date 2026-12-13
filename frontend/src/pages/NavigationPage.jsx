@@ -5,32 +5,29 @@ import RouteDirections from '../components/RouteDirections.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
 import IndoorMap from '../components/map/IndoorMap.jsx'
 import { airportApi } from '../services/airportApi.js'
+import { simulationFor, validStartingLocation } from '../services/facilitySearch.js'
 import { suggestStartingNode } from '../services/location.js'
+import { resolveHandoff } from '../services/navigationHandoff.js'
 import { passengerLocations } from '../components/map/schematic.js'
+import { useAirportFloor } from '../services/useAirportFloor.js'
 import { useResource } from '../services/useResource.js'
 
 const initialDraft = {
   start: null, destination: null, eligibility: 'landside_only', confirmedScreened: false, preference: 'fastest',
 }
 const idleRoute = { status: 'idle' }
-const selectValid = (options, id) => options?.find((item) => item.id === id) ?? (options?.length === 1 ? options[0] : null)
-
-export default function NavigationPage({ airports, airport, onAirport }) {
+export default function NavigationPage({ airports, airport, onAirport, handoff, onConsumeHandoff }) {
   const [terminalId, setTerminal] = useState('')
   const [floorId, setFloor] = useState('')
   const [draft, setDraft] = useState(initialDraft)
   const [result, setResult] = useState(idleRoute)
   const [step, setStep] = useState(0)
   const [locationHint, setLocationHint] = useState(null)
+  const [handoffError, setHandoffError] = useState('')
   const pendingRoute = useRef(null)
   const airportKey = airport?.id
-  const loadTerminals = useCallback((signal) => airportApi.terminals(airportKey, signal), [airportKey])
-  const terminals = useResource(airportKey, loadTerminals)
-  const terminal = selectValid(terminals.data, terminalId)
+  const { terminals, terminal, floors, floor } = useAirportFloor(airportKey, terminalId, floorId)
   const terminalKey = terminal?.id
-  const loadFloors = useCallback((signal) => airportApi.floors(airportKey, terminalKey, signal), [airportKey, terminalKey])
-  const floors = useResource(terminalKey && JSON.stringify([airportKey, terminalKey]), loadFloors)
-  const floor = selectValid(floors.data, floorId)
   const floorKey = floor?.id
   const loadGraph = useCallback(async (signal) => {
     const [nodes, edges, facilities] = await Promise.all([
@@ -43,15 +40,34 @@ export default function NavigationPage({ airports, airport, onAirport }) {
   const graph = useResource(floorKey && JSON.stringify([airportKey, terminalKey, floorKey]), loadGraph)
   const options = useMemo(() => graph.data ? passengerLocations(graph.data) : [], [graph.data])
   const route = result.status === 'ready' ? result.route : null
-  const screenedStart = draft.start?.node.access_zone === 'screened'
-  const canFind = Boolean(airportKey && draft.start && draft.destination &&
-    (!screenedStart || (draft.eligibility === 'eligible_departure' && draft.confirmedScreened)))
+  const canFind = Boolean(airportKey && draft.destination && validStartingLocation(draft))
   const stepFreeUnavailable = draft.start?.node.id !== draft.destination?.node.id || !draft.start
     ? Boolean(terminals.data?.length === 1 && floors.data?.length === 1 && graph.data?.edges.length &&
       graph.data.edges.every((item) => item.step_free_status === 'unknown'))
     : false
 
   useEffect(() => () => pendingRoute.current?.abort(), [])
+
+  useEffect(() => {
+    if (!handoff) return
+    if (handoff.airportId !== airportKey) {
+      setHandoffError('The selected airport is unavailable. Choose your route locations again.')
+      onConsumeHandoff(handoff)
+      return
+    }
+    const controller = new AbortController()
+    resolveHandoff(handoff, airportApi, controller.signal).then((prefilled) => {
+      if (controller.signal.aborted) return
+      setTerminal(handoff.start.terminalId)
+      setFloor(handoff.start.floorId)
+      setDraft(prefilled)
+    }).catch(() => {
+      if (!controller.signal.aborted) setHandoffError('The selected facility route could not be loaded. Choose your locations again.')
+    }).finally(() => {
+      if (!controller.signal.aborted) onConsumeHandoff(handoff)
+    })
+    return () => controller.abort()
+  }, [handoff, airportKey, onConsumeHandoff])
 
   function clearRoute() {
     pendingRoute.current?.abort()
@@ -97,10 +113,7 @@ export default function NavigationPage({ airports, airport, onAirport }) {
         start_node_id: draft.start.node.id,
         destination_node_id: draft.destination.node.id,
         preference: draft.preference,
-        simulation: {
-          eligibility: draft.eligibility,
-          initial_screening_state: screenedStart ? 'screened' : 'unscreened',
-        },
+        simulation: simulationFor(draft),
       }, controller.signal)
       if (pendingRoute.current !== controller) return
       setResult({ status: 'ready', route: nextRoute })
@@ -125,7 +138,9 @@ export default function NavigationPage({ airports, airport, onAirport }) {
   }
 
   const mapNotice = floor?.verification_status === 'illustrative' ? floor.label : ''
+  if (handoff) return <p role="status">Loading the selected route locations…</p>
   return <>
+      {handoffError && <p className="status-error" role="alert">{handoffError}</p>}
       <AirportSelectors airports={airports} terminals={terminals} floors={floors}
         airport={airportKey ?? ''} terminal={terminalKey ?? ''} floor={floorKey ?? ''}
         onAirport={changeAirport} onTerminal={changeTerminal} onFloor={setFloor} />

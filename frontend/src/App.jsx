@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import AppShell from './components/AppShell.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import FacilityFinderPage from './pages/FacilityFinderPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import NavigationPage from './pages/NavigationPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -14,6 +15,7 @@ export default function App() {
   const [requestedPath, setPath] = useState(window.location.pathname)
   const [airportId, setAirport] = useState('')
   const [logoutState, setLogoutState] = useState({})
+  const [handoff, setHandoff] = useState(null)
   const path = accountPath(requestedPath, account.kind)
   const hasAccess = account.kind === 'authenticated' || account.kind === 'guest'
   const airports = useResource(hasAccess && 'airports', airportApi.airports)
@@ -36,6 +38,20 @@ export default function App() {
   useEffect(() => {
     if (path !== requestedPath) navigate(path, { replace: true })
   }, [path, requestedPath, navigate])
+
+  useEffect(() => {
+    if (path !== '/navigation') setHandoff(null)
+  }, [path])
+
+  const consumeHandoff = useCallback((used) => {
+    setHandoff((current) => current === used ? null : current)
+  }, [])
+
+  function openFacilityRoute(intent) {
+    setAirport(intent.airportId)
+    setHandoff(intent)
+    navigate('/navigation')
+  }
 
   useEffect(() => {
     const heading = document.querySelector('main h1') ?? document.querySelector('#page-content')
@@ -63,8 +79,11 @@ export default function App() {
       guest={() => { if (enterGuest()) navigate('/home', { replace: true }) }} />
   }
   return <AppShell path={path} account={account} navigate={navigate} logout={signOut} logoutState={logoutState}>
-    {path === '/navigation' ? <NavigationPage airports={airports} airport={airport} onAirport={setAirport} />
-      : path === '/profile' ? <ProfilePage user={account.user} logout={signOut} pending={logoutState.pending} />
-        : <HomePage account={account} airports={airports} airport={airport} onAirport={setAirport} navigate={navigate} />}
+    {path === '/navigation' && <NavigationPage airports={airports} airport={airport} onAirport={setAirport}
+      handoff={handoff} onConsumeHandoff={consumeHandoff} />}
+    {path === '/facilities' && <FacilityFinderPage airports={airports} airport={airport} onAirport={setAirport}
+      onNavigate={openFacilityRoute} />}
+    {path === '/profile' && <ProfilePage user={account.user} logout={signOut} pending={logoutState.pending} />}
+    {path === '/home' && <HomePage account={account} airports={airports} airport={airport} onAirport={setAirport} navigate={navigate} />}
   </AppShell>
 }

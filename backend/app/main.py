@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from .database import check_database_connection, engine
 from .routers.airport_data import router as airport_data_router
 from .routers.auth import router as auth_router
+from .routers.facility_search import router as facility_search_router
 from .routers.routes import router as routes_router
 from .services.auth import CSRF_HEADER, FRONTEND_ORIGINS, AuthRateLimiter
 from .services.initialize_database import DATASET_ROOT, initialize_database
@@ -36,6 +37,7 @@ def create_app(database_engine: Engine = engine, dataset_root: Path = DATASET_RO
     )
     application.include_router(airport_data_router)
     application.include_router(routes_router)
+    application.include_router(facility_search_router)
     application.include_router(auth_router)
     application.add_api_route("/api/health", health_check, methods=["GET"])
     return application

@@ -40,7 +40,7 @@ export function validateAccountForm(mode, fields) {
   }
 }
 
-const paths = new Set(['/login', '/register', '/home', '/navigation', '/profile'])
+const paths = new Set(['/login', '/register', '/home', '/navigation', '/facilities', '/profile'])
 
 export function accountPath(path, kind) {
   if (kind === 'loading') return path

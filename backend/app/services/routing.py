@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 from heapq import heappop, heappush
 from math import fsum, inf
@@ -9,6 +10,7 @@ from .routing_graph import AirportGraph, RouteEdge, RouteNode
 Preference = Literal["fastest", "step_free", "shortest_distance"]
 DistanceStatus = Literal["verified", "estimated", "unavailable", "not_applicable"]
 State = tuple[str, ScreeningState]
+Predecessors = dict[State, tuple[State, RouteEdge]]
 
 
 class RouteError(Exception):
@@ -53,30 +55,46 @@ def calculate_route(
     simulation: PassengerSimulation = PassengerSimulation(),
 ) -> Route:
     """Search the permitted state graph in O((V + E) log(E + 1)) time and O(V + E) space."""
-    start = graph.nodes_by_id.get(start_node_id)
     destination = graph.nodes_by_id.get(destination_node_id)
-    if start is None:
+    if start_node_id not in graph.nodes_by_id:
         raise RouteError("NODE_NOT_FOUND", "start_node_id")
     if destination is None:
         raise RouteError("NODE_NOT_FOUND", "destination_node_id")
-    if not simulation.can_start_in(start.access_zone):
-        raise RouteError("INVALID_SCREENING_STATE", "simulation.initial_screening_state")
+    initial = validate_start(graph, start_node_id, simulation)
     if destination.access_zone == "screened" and not simulation.eligible:
         raise RouteError("SCREENED_ACCESS_REQUIRED")
     if preference == "shortest_distance":
         raise RouteError("DISTANCE_UNAVAILABLE", "preference")
 
-    initial: State = (start.id, simulation.initial_screening_state)
+    predecessors: Predecessors = {}
+    for state, cost in settled_states(graph, initial, preference, simulation, predecessors):
+        if state[0] == destination.id:
+            return reconstruct_route(graph, state, predecessors, cost)
+    raise RouteError("NO_ROUTE_FOR_PREFERENCE" if preference == "step_free" else "NO_ROUTE")
+
+
+def validate_start(graph: AirportGraph, node_id: str, simulation: PassengerSimulation) -> State:
+    start = graph.nodes_by_id.get(node_id)
+    if start is None:
+        raise RouteError("NODE_NOT_FOUND", "start_node_id")
+    if not simulation.can_start_in(start.access_zone):
+        raise RouteError("INVALID_SCREENING_STATE", "simulation.initial_screening_state")
+    return node_id, simulation.initial_screening_state
+
+
+def settled_states(
+    graph: AirportGraph, initial: State, preference: Preference, simulation: PassengerSimulation,
+    predecessors: Predecessors,
+) -> Iterator[tuple[State, int]]:
+    """Yield minimum costs in heap order. Callers can stop before expanding the last target."""
     best: dict[State, int] = {initial: 0}
-    predecessors: dict[State, tuple[State, RouteEdge]] = {}
     queue = [(0, initial)]
     while queue:
         cost, state = heappop(queue)
         if cost != best[state]:
             continue  # A later relaxation added a better entry for this state.
+        yield state, cost
         node_id, screening_state = state
-        if node_id == destination.id:
-            return reconstruct_route(graph, state, predecessors, cost)
 
         origin = graph.nodes_by_id[node_id]
         for edge in graph.outgoing_edges_by_node.get(node_id, ()):
@@ -100,11 +118,8 @@ def calculate_route(
                 predecessors[candidate] = (state, edge)
                 heappush(queue, (candidate_cost, candidate))
 
-    raise RouteError("NO_ROUTE_FOR_PREFERENCE" if preference == "step_free" else "NO_ROUTE")
-
-
 def reconstruct_route(
-    graph: AirportGraph, state: State, predecessors: dict[State, tuple[State, RouteEdge]], cost: int,
+    graph: AirportGraph, state: State, predecessors: Predecessors, cost: int,
 ) -> Route:
     nodes = [graph.nodes_by_id[state[0]]]
     edges = []

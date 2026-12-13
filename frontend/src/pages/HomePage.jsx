@@ -19,6 +19,10 @@ export default function HomePage({ account, airports, airport, onAirport, naviga
       <PageLink className="primary action-link" href="/navigation" navigate={navigate}>Open Airport Navigation</PageLink>
     </section>
     <div className="dashboard-grid">
+      <DashboardCard title="Find Facilities">
+        <p>Find reachable facilities ranked by estimated travel time from your starting location.</p>
+        <PageLink href="/facilities" navigate={navigate}>Find Facilities</PageLink>
+      </DashboardCard>
       <DashboardCard title="Selected airport">
         <StatusMessage resource={airports} loading="Loading airport catalog…" empty="No airports are available." />
         {airports.data?.length > 1 && <label className="field">Airport

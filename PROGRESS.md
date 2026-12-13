@@ -10,7 +10,7 @@
 | 2 | SQLite database, SQLAlchemy models and sample airport data | Completed. Mumbai demonstration dataset, read-only API, and mandatory reachability and security tests passed. |
 | 3 | Dijkstra routing engine and tests | Completed locally. Phase C verification passed. |
 | 4 | Airport selection, interactive indoor maps and step-by-step directions | Milestones 4.1–4.7 passed final verification. Local completion takes effect with the Phase C checkpoint. |
-| 5 | Nearest facility finder | Pending |
+| 5 | Nearest facility finder | Milestones 5.1–5.6 and the refined interface passed final verification. Local completion takes effect with the Phase C checkpoint. |
 | 6 | Airport procedures, emergency contacts, support and feedback | Pending |
 | 7 | Ticket and boarding pass scanner | Pending |
 | 8 | Flight dashboard, flight status, gate navigation and reminders | Pending |
@@ -207,6 +207,78 @@ The core project concept and workflows will remain consistent. The current desig
 **Approximate overall effort completed is 30%.** This revises the Run 2 baseline estimate of 20% by roughly ten percentage points for the interactive indoor workspace, account security, application dashboard, integration and verification. It is a planning estimate. Later passenger features, integrations, final design work and deployment still account for most of the effort. Additional expenditure was ₹0.
 
 **Remaining limitations.** Mumbai Terminal 2 Level 4 is illustrative, with no indoor GPS calibration, verified walking distances or nontrivial verified step-free routes. Email ownership verification and password recovery remain outside the current scope. Mobile verification used Chrome emulation. Public deployment needs durable account and session storage and deployment-specific cookie, origin, CSRF and rate-limit configuration. The visual design remains provisional pending teammate feedback.
+
+## Chunk 5 work log
+
+### Phase A — approved finder design
+
+Phase A reviewed the routing and facility data and proposed an airport-scoped single-source search. The approved refinements require the current passenger simulation status beside Search and guidance that leaves the passenger in control when nothing is reachable. The exact design approval date is unconfirmed.
+
+### 13 December 2026 — Phase B implementation and verification
+
+| Milestone | Verified result |
+| --- | --- |
+| 5.1 backend | Added public category discovery and nearest-facility search. Shared the existing state-aware Dijkstra traversal with the route endpoint. Verified airport isolation, direction, screening transitions, destination scope, deterministic ordering and the unchanged 12-table SQLite schema. |
+| 5.2 search inputs | Added database-driven groups and category search, the existing airport and manual location selectors, destination scope, and shared passenger-simulation controls. Chrome verified the current eligibility and screening text beside Search at both desktop sizes and directly below it at both mobile sizes. |
+| 5.3 results | Verified ranked cards, paging and retry, zero-cost results and invalidation of stale responses. The unreachable guidance exposed no inaccessible result details, kept simulation settings unchanged and submitted no additional search. Empty scope and preference and network errors remained distinct. |
+| 5.4–5.5 integration | Guests and signed-in users accessed the finder. Navigate resolved current catalog records and populated the planner once. Chrome verified manual route confirmation, map and directions, browser back/forward, refresh, desktop keyboard and mobile touch. No overflow, duplicate map instances or external HTTP requests were observed. |
+| 5.6 tests and build | 83 backend tests and 18 frontend tests passed, with no failures or skips. The first Chrome pass timed out on the test harness's synthetic Enter event. The consolidated rerun with a complete keyboard event and explicit submit assertion passed at 1366 × 768, 1920 × 1080, 360 × 800 and 390 × 844. Vite built and retained local Leaflet JavaScript, CSS and images. |
+| Mumbai and data integrity | An independent Bellman–Ford oracle agreed with the full landside and eligible facility rankings from Entrance A. Charging A returned at 55 seconds and eligible Charging B at 340 with a checkpoint. The starting entrance returned at zero. Landside gates and screened-to-landside destinations stayed unreachable. Step-free results remained limited to valid zero-edge matches, and shortest distance returned `DISTANCE_UNAVAILABLE`. Existing browser routes retained the 340, 340 and 15 second demo estimates. The project database and Mumbai dataset retained their original checksums and modification times, including after the initial Chrome timeout. A temporary database copy retained its schema, accounts, sessions and airport records. |
+
+**Status.** Phase B passed local verification. Chunk 5 stays open for Phase C review and the local commit. The effort estimate remains 30% and task 1.2 remains deferred. Additional expenditure was ₹0.
+
+**Limitations.** The Mumbai routes remain illustrative. Reliable indoor GPS, verified walking distances and nontrivial step-free routes remain unavailable for this demonstration. Mobile verification used Chrome emulation.
+
+### 13 December 2026 — Phase B.1 interface and usability refinement
+
+The user reported that the finder worked on their laptop and requested clearer sections and a less crowded page. The refined interface separates starting location, facility type and passenger status. It uses one searchable location control, quick category cards alongside the full category list, a collapsed advanced-settings summary and more prominent nearest-result cards. The current simulation status remains beside Search on desktop and directly below it on mobile.
+
+The full automated suites passed with 83 backend and 20 frontend tests. The two new frontend tests cover the location picker’s matching and keyboard movement and check that category regrouping preserves individual choices. The final Vite build passed after correcting two JSX syntax errors. Chrome verified the refined controls at 1366 × 768 and 1920 × 1080 desktop and at 360 × 800 and 390 × 844 mobile emulation. A narrow-width layout issue in the search hint was corrected and the final run confirmed no horizontal overflow. Guest and account access, Mumbai rankings and screening, empty-state guidance, pagination, the planner handoff, and the existing map and directions all passed regression checks.
+
+The original database and Mumbai dataset retained their checksums and modification timestamps, including during unsuccessful checks. Startup of a temporary copy preserved all 12 tables and their records. The backend, dataset and dependency manifests were unchanged by B.1.
+
+**Status.** The refined interface awaits the user's laptop review. Phase C remains pending. The official effort estimate remains 30%. Teammate feedback and the final UI/UX redesign remain in Chunk 10. Additional expenditure was ₹0.
+
+### Phase C — user-confirmed laptop verification
+
+The user confirmed, “All 16 manual laptop verification checks for Chunk 5 Phase B.1 passed. I am satisfied with the refined interface.” The exact manual verification date is unconfirmed. This approval covers the current interface. Final branding, colours and UI redesign remain in Chunk 10.
+
+1. Home and common navigation.
+2. Guest access.
+3. Searchable starting-location selector.
+4. Landside charging search.
+5. Eligible charging search.
+6. Passenger simulation status.
+7. Unreachable-facility guidance.
+8. No automatic simulation changes.
+9. Already here result.
+10. Category selection and pagination.
+11. Navigate action.
+12. Route confirmation.
+13. Current-location fallback.
+14. Authenticated access.
+15. Advanced search options.
+16. Overall interface usability.
+
+### 13 December 2026 — Phase C final verification
+
+| Check | Newly verified result |
+| --- | --- |
+| Code review | Confirmed a shared state-aware Dijkstra traversal, deterministic ranking and pagination, airport and floor ownership, screening guards, restricted-node exclusion, zero-cost results and explicit unavailable distance and accessibility handling. The finder exposes no inaccessible result identities, cancels stale searches and leaves simulation choices with the user. The planner consumes the handoff once and waits for route confirmation. No application corrections were needed during Phase C. |
+| Automated suites and build | 83 backend tests and 20 frontend tests passed with zero failures or skips. The Vite production build passed with Leaflet JavaScript, CSS and images bundled locally. |
+| Live API and Chrome | Health, the six existing airport resources, facility categories, nearest-facility search and routing passed. Chrome passed at 1366 × 768, 1920 × 1080, 360 × 800 and 390 × 844. Guest and authenticated access, simulation status, advanced settings, keyboard and touch controls, pagination, unreachable guidance, manual confirmation, interactive maps, directions and the manual location fallback passed. No horizontal overflow, duplicate map instances or unexpected external HTTP requests were observed. |
+| Mumbai regressions | Landside charging returned Station A only. Eligible charging returned A at 55 estimated seconds and B at 340 with a simulated checkpoint. A same-node entrance result showed Already here. Landside boarding-gate search returned no reachable facilities and left the simulation unchanged. The three existing navigation estimates were 340, 340 and 15 seconds. |
+| Data integrity | The original SQLite database and Mumbai dataset retained their fresh pre-test SHA-256 checksums and modification timestamps. Startup against a temporary copy preserved all 12 tables and their contents, including accounts and sessions. |
+
+**Completion at the Phase C checkpoint.** With the local checkpoint in place, **5 of 10 chunks** and **8 of 14 master tasks** are complete. The master task count includes Chunk 1 tasks 1.1, 1.3, 1.4 and 1.5 and Chunks 2–5. Task 1.2 remains deferred.
+
+**Approximate overall effort completed is 35%.** The estimate adds about five percentage points to the Chunk 4 baseline for the facility finder, its integration, usability work and verification. It is an effort-based planning judgment. The multi-airport expansion, later passenger features and deployment still require substantial work. Additional expenditure was ₹0.
+
+**Remaining limitations.** Mumbai geometry and travel times remain illustrative. Verified physical distances, verified nontrivial step-free routes and indoor GPS calibration are unavailable. Mobile verification used Chrome emulation. Official map permissions remain unresolved. Authentication deployment settings and durable account storage require later review.
+
+### Next separate milestone — multi-airport expansion before Chunk 6
+
+Official passenger map research is complete. The user approved the hybrid approach for Mumbai (BOM) T2, Delhi (DEL) T3 and Bengaluru (BLR) T2. It prioritizes original official maps with documented reuse permission and allows a clearly labelled illustrative alternative subject to approval. Original map permissions are pending. Multi-airport implementation has not started. The separate milestone follows the Chunk 5 local checkpoint and leaves master task numbering intact.
 
 ## Chunk 10 planned internal milestones
 

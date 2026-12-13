@@ -71,6 +71,36 @@ Use `127.0.0.1` consistently for the browser and API, and keep both servers runn
 
 After installing dependencies, both servers and the map run locally without external network access. The two loopback URLs refer to the laptop. Chrome mobile emulation can exercise the responsive layout without exposing a development server to a phone or the local network.
 
+## Find Facilities
+
+Open **Find Facilities** from Home or the common navigation. Guests and signed-in users use the same search. In **Where are you?**, select an airport, terminal and floor, then type a facility name or map point into **Starting location**. Use the arrow keys and Enter to choose a match, or select it with a mouse or touch. **Clear** removes your selection. The Mumbai demonstration uses manual selection because its indoor positioning is uncalibrated.
+
+In **What are you looking for?**, choose a quick card such as **Washrooms** or use **View all categories** to select an individual category, including gates and floor access. **Passenger status** explains landside access and eligible departure. The simulation status next to **Search** shows the eligibility and screening state used for that request. If nothing is reachable, the page suggests reviewing those settings. Only the passenger can change them, and a new search requires another action.
+
+**Advanced search options** defaults to all terminals and fastest routing. Open it to narrow results to a destination terminal and floor or choose a route preference. The collapsed control shows your current settings.
+
+Results rank by estimated permitted travel time. **Already here** means the selected start and facility share a node. **Show more** adds the next page. A screened result can require a simulated checkpoint. **Navigate** opens the existing planner with both locations, preference and simulation filled in. Select **Find route** there to calculate the map route. Account sign-in has no effect on simulated screening access.
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET /api/airports/{airport_id}/facility-categories` | Distinct categories for public facilities in the selected airport, each with `id` and `name`. |
+| `POST /api/airports/{airport_id}/facilities/nearest` | Read-only search using `start_node_id`, a non-empty `category_ids` list, optional `destination_scope` with `terminal_id` and `floor_id`, `preference`, `simulation`, `limit` and `offset`. A destination floor requires its parent terminal. IDs are capped at 128 characters and category lists at 64 entries. The default page size is 5, the maximum is 25, and the offset ranges from 0 to 10,000. |
+
+```powershell
+$search = @{
+  start_node_id = 'bom-t2-l4-demo-entrance-a'
+  category_ids = @('charging')
+  preference = 'fastest'
+  simulation = @{ eligibility = 'eligible_departure'; initial_screening_state = 'unscreened' }
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod 'http://127.0.0.1:8000/api/airports/bom/facilities/nearest' `
+  -Method Post -ContentType 'application/json' -Body $search
+```
+
+The response includes `airport_id`, `outcome`, `preference`, `total_reachable`, `limit`, `offset`, `has_more`, `results` and `warnings`. Result records provide facility and category identity, node and floor context, estimated seconds, optional distance and its status, checkpoint requirements, and separate facility and route verification. Airport, node and scope lookup errors use HTTP 404. Invalid input, category or starting simulation returns 422. Graph unavailability returns 503. An empty successful search distinguishes `no_matching_facilities` from `no_reachable_facilities`.
+
+Fastest is the default. Step-free search requires edges explicitly marked step-free and returns `NO_ROUTE_FOR_PREFERENCE` if only an ordinary route would reach a match. Mumbai has unknown edge accessibility. A same-node match can still return at zero seconds. Shortest-distance requests return `DISTANCE_UNAVAILABLE`. Both preference errors use HTTP 409. Facility category names carry no accessibility certification. Searches collect no location history and save no search data.
+
 ## Accounts and guest access
 
 Registration asks for a full name, email address and password. The application trims and lowercases email addresses before checking uniqueness. Use 15 to 256 characters for a new password. Spaces and Unicode are accepted. Email ownership verification and password recovery are outside the current scope. **My Profile** shows your own account details and offers logout. Account sign-in has no effect on the simulated passenger screening controls.
@@ -95,6 +125,8 @@ The Mumbai demonstration covers Terminal 2, Level 4 only. The dataset contains o
 The airport identity and Level 4 reference come from official airport information. The original schematic, routes, and facility positions are illustrative and not to scale. Walking distances are unverified, and travel times are illustrative estimates. Follow airport signage and staff instructions when travelling. [CSMIA airport site](https://csmia-mumbai.adaniairports.com/en/) · [Level 4 reference](https://csmia-mumbai.adaniairports.com/en/airport-facilities/information-desk)
 
 The map uses relative schematic coordinates. Reliable indoor GPS calibration is unavailable for this demonstration, and the bundle leaves geographic coordinates and calibration empty.
+
+Mumbai is currently the only implemented airport. Official map research is complete for Mumbai T2, Delhi T3 and Bengaluru T2. The approved hybrid expansion is a separate milestone. Reuse permissions and implementation remain pending.
 
 ## Read-only API
 
@@ -182,7 +214,7 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js`. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Use synthetic credentials for verification. Physical mobile testing has not been performed.
+From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js tests/facility-finder.test.js`. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Use synthetic credentials for verification. Physical mobile testing has not been performed.
 
 ## Folder structure
 
