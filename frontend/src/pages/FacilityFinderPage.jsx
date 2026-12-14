@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import AirportSelectors from '../components/AirportSelectors.jsx'
+import FacilityDetailsPanel from '../components/FacilityDetailsPanel.jsx'
 import FacilityResults from '../components/FacilityResults.jsx'
 import FacilitySearchForm from '../components/FacilitySearchForm.jsx'
 import { passengerLocations } from '../components/map/schematic.js'
@@ -23,6 +24,7 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
   const [query, setQuery] = useState('')
   const [locationHint, setLocationHint] = useState(null)
   const [search, dispatch] = useReducer(searchReducer, emptySearch)
+  const [details, setDetails] = useState(null)
   const pending = useRef(null)
   const positionRequest = useRef(null)
   const airportKey = airport?.id
@@ -31,6 +33,9 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
   const floorKey = floor?.id
   const locationKey = floorKey && JSON.stringify([airportKey, terminalKey, floorKey])
   const destinationTerminal = draft.destinationTerminal
+  const selected = details?.scope === locationKey
+    ? search.results.find((item) => item.facility_id === details?.id)
+    : null
 
   const loadLocations = useCallback(async (signal) => {
     const [nodes, facilities, edges] = await Promise.all([
@@ -64,6 +69,7 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
   }, [])
 
   function invalidate() {
+    setDetails(null)
     pending.current?.abort()
     pending.current = null
     dispatch({ type: 'clear' })
@@ -135,7 +141,14 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
 
   function openResult(item) {
     if (!canSearch || pending.current || !search.results.includes(item)) return
+    setDetails(null)
     onNavigate(buildHandoff(airportKey, draft.start, terminalKey, item, draft.preference, simulation))
+  }
+
+  function closeDetails() {
+    const opener = details?.opener
+    setDetails(null)
+    if (opener?.isConnected) requestAnimationFrame(() => opener.focus({ preventScroll: true }))
   }
 
   return <>
@@ -154,7 +167,16 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
           airport={airportKey ?? ''} terminal={terminalKey ?? ''} floor={floorKey ?? ''}
           onAirport={changeAirport} onTerminal={changeTerminal} onFloor={changeFloor} />} />
       <FacilityResults search={search} onMore={() => submit(search.nextOffset)}
-        onRetry={() => submit(search.offset)} onNavigate={openResult} />
+        onRetry={() => submit(search.offset)} onNavigate={openResult}
+        onDetails={(item, opener) => setDetails({ id: item.facility_id, scope: locationKey, opener })} />
     </div>
+    {selected && <div className="finder-details-slot">
+      <FacilityDetailsPanel key={selected.facility_id} facility={{
+        id: selected.facility_id, name: selected.facility_name, categoryId: selected.category.id,
+        category: selected.category.name, airportId: airportKey, airportName: airport?.name,
+        terminalName: selected.terminal_name, floorLevel: selected.floor_level,
+        checkpointRequired: selected.checkpoint_required, verification: selected.verification_status,
+      }} onClose={closeDetails} onNavigate={() => openResult(selected)} canNavigate={canSearch && search.status === 'ready'} />
+    </div>}
   </>
 }

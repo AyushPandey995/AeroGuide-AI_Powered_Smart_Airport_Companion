@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { facilityInformation } from '../src/data/facilities/catalogue.js'
+import { photoCredits } from '../src/data/facilities/photoCredits.js'
 
 // Connect to a disposable Chrome profile started by the local verification harness.
 const debugging = process.argv[2]
+const focusedPhotos = process.argv.includes('--facility-photos-only')
+const screenshots = process.env.AEROGUIDE_SMOKE_SCREENSHOTS
 const origin = process.env.AEROGUIDE_SMOKE_FRONTEND ?? 'http://127.0.0.1:5173'
 const api = process.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 const prefix = 'bom-t2-l4-demo-'
@@ -23,6 +29,7 @@ let failRoute = false
 let soloAirportResponse = null
 let overrideFloor = null
 let failArtwork = false
+let failPhotos = false
 const finderRequests = []
 let routeRequests = 0
 
@@ -64,7 +71,9 @@ socket.addEventListener('message', ({ data }) => {
   if (!isLoopback && ['http:', 'https:'].includes(url.protocol)) {
     external.push(request.url)
     resolveInterception('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
-  } else if (failArtwork && resourceType === 'Image' && url.origin === origin && /\/bom-t2-l4\.svg$/.test(url.pathname)) {
+  } else if (resourceType === 'Image' && url.origin === origin &&
+    ((failArtwork && /\/bom-t2-l4\.svg$/.test(url.pathname)) ||
+      (failPhotos && /\/(washroom|espresso|cappuccino)\.webp$/.test(url.pathname)))) {
     resolveInterception('Fetch.failRequest', { requestId, errorReason: 'Failed' })
   } else if (overrideFloor && url.origin === api && url.pathname === '/api/airports/bom/terminals/bom-t2/floors') {
     resolveInterception('Fetch.fulfillRequest', {
@@ -114,6 +123,10 @@ const bodyIncludes = (text) => evaluate((value) => document.body.innerText.inclu
 const textOf = (selector) => evaluate((s) => document.querySelector(s)?.textContent ?? '', selector)
 const find = () => click('button.primary')
 const clear = () => byText('Clear route')
+const detailsPanel = '.facility-details-panel'
+const detailsClose = '[aria-label="Close location details"]'
+
+const facilityMarker = (suffix) => `[data-map-facility="${prefix}facility-${suffix}"]`
 
 async function click(selector) {
   assert.ok(await evaluate((s) => {
@@ -525,11 +538,25 @@ async function chromeFacilityFlow() {
   assert.ok(await bodyIncludes('5 min 40 sec estimated'))
 
   const routesBefore = routeRequests
-  await click('[aria-label="Navigate to Charging Station B"]')
+  assert.ok(await exists('[aria-label="Navigate to Charging Station B"]'))
+  const resultsBeforeDetails = await resultNames()
+  await click('[aria-label="View details for Charging Station B"]')
+  await eventually(() => exists(detailsPanel), 'Finder detail opens')
+  assert.equal(await textOf(`${detailsPanel} header h3`), 'Charging Station B')
+  assert.ok((await textOf(detailsPanel)).includes('requires a simulated checkpoint'))
+  await key('Escape', 27)
+  await eventually(async () => !await exists(detailsPanel), 'Finder escape closes details')
+  await eventually(() => evaluate(() => document.activeElement.getAttribute('aria-label') === 'View details for Charging Station B'),
+    'Finder restores focus to the details opener')
+  assert.deepEqual(await resultNames(), resultsBeforeDetails)
+  assert.equal(await simulationStatus(), 'Eligible departure · Unscreened')
+  await click('[aria-label="View details for Charging Station B"]')
+  await click('.facility-details-actions .primary')
   await eventually(() => evaluate((prefix) => location.pathname === '/navigation' &&
     document.querySelector('#start-node')?.value === prefix + 'facility-entrance-a' &&
     document.querySelector('#destination-node')?.value === prefix + 'facility-charging-east', prefix), 'prefilled navigator')
   assert.equal(routeRequests, routesBefore, 'handoff must not calculate automatically')
+  assert.ok(!await exists(detailsPanel))
   await find()
   await eventually(() => bodyIncludes('5 min 40 sec'), 'confirmed charging route')
   assert.ok(await exists('[data-route-edge]'))
@@ -623,6 +650,18 @@ async function chromeAccountFlow() {
   await eventually(async () => (await resultNames()).includes('Charging Station A'), 'authenticated finder result')
   assert.deepEqual(await resultNames(), ['Charging Station A'])
   assert.equal(await simulationStatus(), 'Landside only · Unscreened')
+  await click('[aria-label="View details for Charging Station A"]')
+  assert.equal(await textOf(`${detailsPanel} header h3`), 'Charging Station A')
+  await eventually(() => evaluate(() =>
+    document.querySelector('.facility-details-panel img[src*="/charging-station.webp"]')?.naturalWidth > 0),
+  'signed-in Finder photograph loads')
+  await click(detailsClose)
+  const beforeDirectHandoff = routeRequests
+  await click('[aria-label="Navigate to Charging Station A"]')
+  await eventually(() => evaluate((prefix) => location.pathname === '/navigation' &&
+    document.querySelector('#start-node')?.value === prefix + 'facility-entrance-a' &&
+    document.querySelector('#destination-node')?.value === prefix + 'facility-charging-west', prefix), 'direct Finder handoff')
+  assert.equal(routeRequests, beforeDirectHandoff)
   await click('nav a[href="/home"]')
   await checkScreen('/home', 'Welcome, Demo')
 
@@ -637,9 +676,21 @@ async function chromeAccountFlow() {
   await find()
   await checkRoute('5 min 40 sec', 5, 11)
   assert.ok(await bodyIncludes('Simulated checkpoints'))
+  const beforeDetails = routeRequests
+  await click(facilityMarker('cafe-west'))
+  assert.equal(await textOf(`${detailsPanel} header h3`), 'Cafe A')
+  await eventually(() => evaluate(() =>
+    document.querySelector('.facility-details-panel img[src*="/cafe-interior.webp"]')?.naturalWidth > 0),
+  'signed-in map photograph loads')
+  assert.equal(await evaluate(() => document.querySelectorAll('[data-route-edge]').length), 11)
+  await click(detailsClose)
+  await checkRoute('5 min 40 sec', 5, 11)
+  assert.equal(routeRequests, beforeDetails)
+  await click(facilityMarker('cafe-west'))
   await evaluate(() => { history.back() })
   await checkScreen('/home', 'Welcome, Demo')
   assert.ok(!await exists('.leaflet-map-pane'))
+  assert.ok(!await exists(detailsPanel))
   await evaluate(() => { history.forward() })
   await eventually(() => evaluate(() => location.pathname === '/navigation'), 'history forward')
   await chooseBom()
@@ -704,6 +755,188 @@ async function chromeAccountFlow() {
   console.log('Chrome authentication, cookie policy, profile refresh, history, logout revocation, guest restoration and responsive shell passed.')
 }
 
+async function checkCataloguePanels() {
+  const base = api + '/api/airports/bom'
+  const [facilities, categories] = await Promise.all([
+    fetch(base + '/terminals/bom-t2/floors/bom-t2-l4/facilities').then((response) => response.json()),
+    fetch(base + '/facility-categories').then((response) => response.json()),
+  ])
+  assert.equal(facilities.length, 41)
+  assert.equal(categories.length, 28)
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]))
+  const ratings = new Map([
+    ['cafe-west', '4.2'], ['restaurant-a', '4.3'], ['food-court-a', '4.0'],
+    ['bookshop-a', '4.1'], ['retail-a', '4.0'], ['duty-free-a', '4.2'], ['lounge-a', '4.4'],
+  ])
+  const initialRequests = routeRequests
+  const start = prefix + 'facility-entrance-a'
+  let photoPanels = 0
+  await choose('#start-node', start)
+  await click('input[value="eligible_departure"]')
+  for (const facility of facilities) {
+    const suffix = facility.id.slice((prefix + 'facility-').length)
+    await click(facilityMarker(suffix))
+    const detail = await evaluate((selector) => {
+      const panel = document.querySelector(selector)
+      const figure = panel.querySelector('.facility-details-body > .facility-photo')
+      return {
+        name: panel.querySelector('header h3').textContent,
+        category: panel.querySelector('header p').textContent,
+        description: panel.querySelector('.facility-details-body > p:not(.muted)').textContent,
+        alt: figure.querySelector('img')?.alt ?? figure.querySelector('[role="img"]')?.getAttribute('aria-label'),
+        photo: Boolean(figure.querySelector('img')),
+        rating: panel.querySelector('.facility-rating .sr-only')?.textContent ?? '',
+        label: panel.querySelector('.facility-rating strong')?.textContent ?? '',
+      }
+    }, detailsPanel)
+    assert.equal(detail.name, facility.name)
+    assert.equal(detail.category, categoryNames.get(facility.category_id))
+    assert.ok(detail.description.trim().length >= 12 && detail.alt.trim().length >= 8, facility.id)
+    assert.ok(detail.photo, facility.id)
+    if (detail.photo) photoPanels++
+    assert.equal(detail.rating, ratings.has(suffix) ? ratings.get(suffix) + ' out of 5 stars' : '', facility.id)
+    assert.equal(detail.label, ratings.has(suffix) ? 'Illustrative rating' : '', facility.id)
+    await click('.facility-details-actions .primary')
+    assert.ok(!(await exists(detailsPanel)))
+    assert.equal(await evaluate(() => document.querySelector('#destination-node').value), facility.id)
+    assert.ok(await evaluate((start) => document.querySelector('#start-node').value === start &&
+      document.querySelector('input[value="eligible_departure"]').checked &&
+      !document.querySelector('.planner input[type="checkbox"]')?.checked &&
+      document.querySelector('.planner select:has(option[value="fastest"])').value === 'fastest', start))
+  }
+  assert.equal(photoPanels, 41)
+  assert.equal(routeRequests, initialRequests)
+  await choose('#destination-node', prefix + 'facility-gate-a')
+  await click(facilityMarker('cafe-west'))
+  await click('.planner button[type="submit"]')
+  await checkRoute('5 min 40 sec', 5, 11)
+  assert.ok(!(await exists(detailsPanel)))
+  await click(facilityMarker('cafe-west'))
+  await click(facilityMarker('restaurant-a'))
+  assert.equal(await textOf(detailsPanel + ' header h3'), 'Restaurant A')
+  await key('Escape', 27)
+  await eventually(async () => !await exists(detailsPanel), 'map Escape closes details')
+  await eventually(() => evaluate(() => document.activeElement.title === 'Restaurant A'), 'marker focus restored')
+  await checkRoute('5 min 40 sec', 5, 11)
+  await click(facilityMarker('restaurant-a'))
+  await choose('#Airport', 'test-fictional')
+  await eventually(async () => !await exists(detailsPanel), 'airport change closes stale details')
+  await chooseBom()
+  await click('input[value="landside_only"]')
+  console.log('All 41 catalogue panels and destinations, category coverage, seven ratings, route preservation, Find route dismissal and stale-context cleanup passed.')
+}
+
+async function checkPanelPhotos(width, mobile) {
+  const retainedDimensions = {
+    'departure-lounge': [960, 640], 'restaurant-seating': [960, 1444], washroom: [720, 480],
+    espresso: [500, 334], 'grilled-cheese': [500, 584], 'chocolate-muffin': [360, 640],
+    croissant: [500, 375], 'vegetable-rice': [500, 375],
+  }
+  const evidence = new Set([
+    'boarding-gate-osaka', 'boarding-gate-muan', 'boarding-gate-nadi',
+    'departure-lounge', 'public-seating-b', 'premium-lounge', 'cafe-interior', 'restaurant-seating',
+    'washroom-women', 'washroom-accessible', 'baby-care', 'duty-free-shop', 'first-aid-room',
+    'atm', 'currency-exchange', 'cappuccino', 'paneer-butter-masala',
+  ])
+  const data = await (await fetch(api + '/api/airports/bom/terminals/bom-t2/floors/bom-t2-l4/facilities')).json()
+  const images = new Map()
+  for (const entry of data) {
+    const detail = facilityInformation({ airportId: 'bom', id: entry.id, categoryId: entry.category_id })
+    const facility = entry.id.slice((prefix + 'facility-').length)
+    for (const { id } of detail.images) images.set(id, [facility, null])
+    for (const { name, image } of detail.menu) images.set(image.id, [facility, name])
+  }
+  assert.deepEqual([...images.keys()].sort(), Object.keys(photoCredits).sort())
+  assert.equal(images.size, 42)
+  for (const [id, [facility, dish]] of images) {
+    await click(facilityMarker(facility))
+    const selector = detailsPanel + ' img[src*="/' + id + '.webp"]'
+    await eventually(() => exists(selector), 'photo element for ' + id)
+    await evaluate((selector) => document.querySelector(selector).closest('figure').scrollIntoView({ block: 'center' }), selector)
+    await eventually(() => evaluate((selector) => {
+      const image = document.querySelector(selector)
+      return image.complete && image.naturalWidth > 0
+    }, selector), 'decoded photo for ' + id)
+    const result = await evaluate((selector, mobile) => {
+      const image = document.querySelector(selector)
+      const panel = image.closest('.facility-details-panel')
+      const box = image.getBoundingClientRect()
+      const caption = image.nextElementSibling
+      const item = image.closest('li')
+      if (mobile) document.querySelector('nav a').focus()
+      return {
+        natural: [image.naturalWidth, image.naturalHeight],
+        origin: new URL(image.currentSrc).origin,
+        fit: getComputedStyle(image).objectFit,
+        noUpscaling: Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight) <= 1,
+        alt: image.alt, caption: caption.textContent,
+        links: [...caption.querySelectorAll('a')].map((link) => [link.textContent, link.href]),
+        item: item?.querySelector('h4')?.textContent ?? null,
+        description: item?.querySelector('p')?.textContent ?? '',
+        panelOK: mobile ? panel.matches('dialog:modal') && panel.contains(document.activeElement) : panel.matches('aside'),
+        noOverflow: document.documentElement.scrollWidth === document.documentElement.clientWidth &&
+          panel.querySelector('.facility-details-body').scrollWidth === panel.querySelector('.facility-details-body').clientWidth,
+        maps: document.querySelectorAll('.leaflet-map-pane').length,
+      }
+    }, selector, mobile)
+    const credit = photoCredits[id]
+    if (retainedDimensions[id]) assert.deepEqual(result.natural, retainedDimensions[id])
+    assert.equal(result.origin, origin)
+    assert.equal(result.fit, 'contain')
+    assert.equal(result.alt, credit.alt)
+    assert.match(result.caption, /Representative image/)
+    assert.ok(result.caption.includes(credit.modifications))
+    const creditText = credit.creditTitle
+      ? credit.creditTitle + ' from Wikimedia Commons by ' + credit.creator
+      : credit.creator + ' · source'
+    assert.deepEqual(result.links, [[creditText, credit.sourceUrl], [credit.license, credit.licenseUrl]])
+    assert.equal(result.item, dish)
+    assert.ok(result.panelOK && result.noOverflow && result.noUpscaling && result.maps === 1, id + ' at ' + width)
+    if (id === 'espresso') assert.doesNotMatch(result.description, /chocolate/i)
+    if (id === 'croissant' || id === 'gulab-jamun') {
+      assert.ok((await textOf(detailsPanel)).includes('Sample menu and prices — for academic demonstration only.'))
+      await click('.facility-menu-card summary')
+      assert.ok(await exists('.facility-menu-card[open]'))
+      assert.ok((await textOf('.facility-menu-card')).includes(id === 'croissant' ? '₹150' : '₹140'))
+    }
+    // Capture each photo at one laptop and one mobile size, plus key examples at the other sizes.
+    if (screenshots && ([1366, 390].includes(width) || evidence.has(id))) {
+      const figureInView = await evaluate((selector) => {
+        const figure = document.querySelector(selector).closest('figure')
+        const body = figure.closest('.facility-details-body')
+        const panelBounds = body.getBoundingClientRect()
+        if (figure.getBoundingClientRect().bottom > panelBounds.bottom - 8) {
+          body.scrollTop += figure.getBoundingClientRect().bottom - panelBounds.bottom + 8
+        }
+        const bounds = figure.getBoundingClientRect()
+        return bounds.top >= panelBounds.top - 1 && bounds.bottom <= panelBounds.bottom + 1
+      }, selector)
+      assert.ok(figureInView, 'screenshot includes the entire photograph and credit for ' + id)
+      const { data } = await send('Page.captureScreenshot', { format: 'png' })
+      await writeFile(join(screenshots, `c2-${width}-${id}.png`), Buffer.from(data, 'base64'))
+    }
+    await click(detailsClose)
+    assert.ok(!(await exists(detailsPanel)))
+  }
+  console.log('All 42 photos, credits, menus and facility panel layout passed at ' + width + 'px.')
+}
+
+async function checkPhotoFallbacks() {
+  failPhotos = true
+  await send('Page.navigate', { url: origin + '/navigation' })
+  await chooseBom()
+  await click(facilityMarker('washroom-men-a'))
+  await eventually(() => exists('.facility-details-panel svg[aria-label="Men\'s washroom category illustration"]'), 'facility photo fallback')
+  await click(detailsClose)
+  await click(facilityMarker('cafe-west'))
+  for (const dish of ['espresso', 'cappuccino']) {
+    await eventually(() => exists('.facility-details-panel svg[aria-label="Illustration of ' + dish + '"]'), dish + ' illustration')
+  }
+  await click(detailsClose)
+  failPhotos = false
+  console.log('Facility and menu photo failure fallbacks passed for the washroom, espresso and cappuccino.')
+}
+
 async function checkRoute(time, steps, lines) {
   await eventually(() => bodyIncludes(time), time)
   assert.equal(await evaluate(() => document.querySelectorAll('.steps li').length), steps)
@@ -738,7 +971,7 @@ function routeRequest(start, destination, preference, eligibility) {
   })
 }
 
-try {
+async function runSmoke() {
   await send('Page.enable')
   await send('Runtime.enable')
   await send('Network.enable')
@@ -749,9 +982,27 @@ try {
     source: 'window.__gpsCalls=0; const original=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation); navigator.geolocation.getCurrentPosition=(...args)=>{window.__gpsCalls++;return original(...args)};',
   })
 
+  if (focusedPhotos) {
+    await send('Page.navigate', { url: origin + '/login' })
+    await byText('Continue as Guest')
+    await chromeFacilityFlow()
+    for (const [width, height, mobile] of [[1366, 768, false], [1920, 1080, false], [360, 800, true], [390, 844, true]]) {
+      await startAtViewport(width, height, mobile)
+      if (width === 1366) await checkCataloguePanels()
+      await checkPanelPhotos(width, mobile)
+    }
+    await checkPhotoFallbacks()
+    assert.deepEqual(external, [])
+    assert.deepEqual(browserErrors, [])
+    console.log('Focused facility smoke passed without external HTTP requests or uncaught browser errors.')
+    return
+  }
+
   await chromeAccountFlow()
   await chromeFacilityFlow()
   await startAtViewport(1366, 768, false)
+  await checkCataloguePanels()
+  await checkPanelPhotos(1366, false)
   const mapWidth = () => evaluate(() => document.querySelector('.map-canvas').clientWidth)
   const originalWidth = await mapWidth()
   for (const [width, height] of [[1920, 1080], [1366, 768]]) {
@@ -759,6 +1010,7 @@ try {
     await eventually(() => evaluate((wanted) => innerWidth === wanted, width), 'desktop resize')
     await checkLayout(width, false)
     await checkArtworkAnchors()
+    if (width === 1920) await checkPanelPhotos(width, false)
     assert.equal((await mapWidth()) > originalWidth, width === 1920)
   }
   const markerSize = () => evaluate(() => document.querySelector('[title="Passenger Entrance A"]').getBoundingClientRect().x)
@@ -783,11 +1035,12 @@ try {
   await evaluate(() => document.querySelector('[title="Demo Boarding Gate A"]').focus())
   await key('Enter', 13)
   await eventually(() => exists('[title="Demo Boarding Gate A"][aria-pressed="true"]'), 'keyboard selects the gate marker')
-  assert.equal(await evaluate(() => document.activeElement.title), 'Demo Boarding Gate A')
-  await byText('Set as destination')
+  assert.equal(await evaluate(() => document.activeElement.getAttribute('aria-label')), 'Close location details')
+  await click('.facility-details-actions .primary')
   await eventually(() => evaluate((id) => document.querySelector('#destination-node').value === id,
     prefix + 'facility-gate-a'), 'marker destination selection')
   assert.equal(routeRequests, beforeMarkerSelection)
+  assert.ok(!await exists('.facility-details-panel'))
   assert.ok(await evaluate(() => document.querySelector('input[value="landside_only"]').checked))
   const marker = await evaluate(() => {
     const marker = document.querySelector('[title="Passenger Entrance A"]')
@@ -896,6 +1149,7 @@ try {
 
   for (const [width, height] of [[360, 800], [390, 844]]) {
     await startAtViewport(width, height, true)
+    await checkPanelPhotos(width, true)
     assert.ok(await evaluate(() => matchMedia('(pointer: coarse)').matches))
     await click('[aria-controls="planner-body"]')
     await eventually(() => evaluate(() => getComputedStyle(document.getElementById('planner-body')).display === 'none'),
@@ -930,6 +1184,7 @@ try {
     assert.ok(!(await exists('[data-route-edge]')))
     console.log(`Chrome mobile emulation ${width}×${height}: touch pan and pinch, Explore Map, route and instructions, control targets and overflow passed.`)
   }
+  await checkPhotoFallbacks()
   const liveCatalog = await (await fetch(`${api}/api/airports`)).json()
   soloAirportResponse = liveCatalog.filter((item) => item.id === 'bom')
   assert.equal(soloAirportResponse.length, 1)
@@ -964,6 +1219,10 @@ try {
   assert.deepEqual(external, [])
   assert.deepEqual(browserErrors, [])
   console.log('Non-loopback requests blocked throughout; app attempted no external HTTP requests. No uncaught browser errors.')
+}
+
+try {
+  await runSmoke()
 } catch (error) {
   console.error('Browser exceptions:', browserErrors)
   console.error('Workspace status:', await evaluate(() => document.body.innerText.slice(0, 1700)))

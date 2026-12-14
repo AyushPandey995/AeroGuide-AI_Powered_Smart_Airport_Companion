@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AirportSelectors from '../components/AirportSelectors.jsx'
+import FacilityDetailsPanel from '../components/FacilityDetailsPanel.jsx'
 import NavigationPlanner from '../components/NavigationPlanner.jsx'
 import RouteDirections from '../components/RouteDirections.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
@@ -24,6 +25,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
   const [step, setStep] = useState(0)
   const [locationHint, setLocationHint] = useState(null)
   const [handoffError, setHandoffError] = useState('')
+  const [facilitySelection, setFacilitySelection] = useState(null)
   const pendingRoute = useRef(null)
   const airportKey = airport?.id
   const { terminals, terminal, floors, floor } = useAirportFloor(airportKey, terminalId, floorId)
@@ -37,8 +39,13 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
     ])
     return { nodes, edges, facilities }
   }, [airportKey, terminalKey, floorKey])
-  const graph = useResource(floorKey && JSON.stringify([airportKey, terminalKey, floorKey]), loadGraph)
+  const floorScope = floorKey && JSON.stringify([airportKey, terminalKey, floorKey])
+  const graph = useResource(floorScope, loadGraph)
   const options = useMemo(() => graph.data ? passengerLocations(graph.data) : [], [graph.data])
+  const selectedFacility = facilitySelection && facilitySelection.scope === floorScope
+    ? options.find((item) => item.categoryId && item.key === facilitySelection.key)
+    : null
+  const selectFacility = useCallback((key) => setFacilitySelection({ key, scope: floorScope }), [floorScope])
   const route = result.status === 'ready' ? result.route : null
   const canFind = Boolean(airportKey && draft.destination && validStartingLocation(draft))
   const stepFreeUnavailable = draft.start?.node.id !== draft.destination?.node.id || !draft.start
@@ -82,6 +89,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
   }
 
   function changeAirport(id) {
+    setFacilitySelection(null)
     clearRoute()
     onAirport(id)
     setTerminal('')
@@ -91,6 +99,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
   }
 
   function changeTerminal(id) {
+    setFacilitySelection(null)
     updateDraft({ start: null, destination: null, confirmedScreened: false })
     setTerminal(id)
     setFloor('')
@@ -104,6 +113,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
 
   async function findRoute() {
     if (!canFind) return
+    setFacilitySelection(null)
     clearRoute()
     const controller = new AbortController()
     pendingRoute.current = controller
@@ -126,6 +136,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
   }
 
   function showRouteFloor(node) {
+    setFacilitySelection(null)
     setTerminal(node.terminal_id)
     setFloor(node.floor_id)
   }
@@ -137,15 +148,43 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
     showRouteFloor(route.nodes[instruction.node_index])
   }
 
+  function changeFloor(id) {
+    setFacilitySelection(null)
+    setFloor(id)
+  }
+
+  function dismissFacility() {
+    const id = selectedFacility?.key
+    setFacilitySelection(null)
+    if (id) requestAnimationFrame(() => {
+      const trigger = document.querySelector(`[data-map-facility="${CSS.escape(id)}"]`) ?? document.querySelector('.map-canvas')
+      trigger?.focus({ preventScroll: true })
+    })
+  }
+
+  function planFromFacility(field) {
+    if (!selectedFacility) return
+    setFacilitySelection(null)
+    if (draft[field]?.key !== selectedFacility.key) {
+      if (field === 'start') setStart(selectedFacility)
+      else updateDraft({ destination: selectedFacility })
+    }
+    requestAnimationFrame(() => {
+      const collapsed = document.querySelector('.planner[data-expanded="false"] .mobile-toggle')
+      if (collapsed?.getClientRects().length) collapsed.click()
+      requestAnimationFrame(() => document.getElementById(`${field}-node`)?.focus())
+    })
+  }
+
   const mapNotice = floor?.verification_status === 'illustrative' ? floor.label : ''
   if (handoff) return <p role="status">Loading the selected route locations…</p>
   return <>
       {handoffError && <p className="status-error" role="alert">{handoffError}</p>}
       <AirportSelectors airports={airports} terminals={terminals} floors={floors}
         airport={airportKey ?? ''} terminal={terminalKey ?? ''} floor={floorKey ?? ''}
-        onAirport={changeAirport} onTerminal={changeTerminal} onFloor={setFloor} />
+        onAirport={changeAirport} onTerminal={changeTerminal} onFloor={changeFloor} />
       {mapNotice && <p className="map-notice">{mapNotice}</p>}
-      <div className="navigation-grid">
+      <div className="navigation-grid" data-facility-open={Boolean(selectedFacility)}>
         <NavigationPlanner key={JSON.stringify([airportKey, terminalKey])} options={options} draft={draft}
           onStart={setStart} onDestination={(destination) => updateDraft({ destination })}
           onSwap={() => { setLocationHint(null); updateDraft({ start: draft.destination, destination: draft.start, confirmedScreened: false }) }}
@@ -155,8 +194,8 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
           onOpenLocation={() => document.getElementById('start-node-search')?.focus()} />
         {graph.data && floor ? <IndoorMap graph={graph.data} options={options} floor={floor} route={route}
           airportId={airportKey} terminalId={terminalKey}
-          step={step} start={draft.start} destination={draft.destination} onStart={setStart}
-          onDestination={(destination) => updateDraft({ destination })} />
+          step={step} start={draft.start} destination={draft.destination} selectedKey={selectedFacility?.key}
+          onSelectFacility={selectFacility} onResetSelection={() => setFacilitySelection(null)} />
           : <section className="panel map-placeholder" aria-label="Indoor map">
             <h2>Indoor map</h2>
             {graph.status === 'idle' ? <p className="muted">Select an airport, terminal and floor to open the map.</p>
@@ -164,6 +203,13 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
           </section>}
         <RouteDirections route={route} selectedStep={step} onStep={chooseStep} draft={draft} mapNotice={mapNotice}
           terminalNames={Object.fromEntries((terminals.data ?? []).map((item) => [item.id, item.name]))} />
+        {selectedFacility && <FacilityDetailsPanel key={selectedFacility.key} facility={{
+          id: selectedFacility.key, categoryId: selectedFacility.categoryId, name: selectedFacility.label,
+          category: selectedFacility.category, description: selectedFacility.description, airportId: airportKey,
+          airportName: airport?.name, terminalName: terminal.name, floorLevel: floor.level,
+          accessZone: selectedFacility.node.access_zone, verification: selectedFacility.verification,
+        }} onClose={dismissFacility} onNavigate={() => planFromFacility('destination')}
+          onSetStart={() => planFromFacility('start')} />}
       </div>
   </>
 }

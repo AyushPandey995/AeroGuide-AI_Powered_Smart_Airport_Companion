@@ -1,7 +1,7 @@
 import { formatFacilityTime, outcomeHeading } from '../services/facilitySearch.js'
 import FinderIcon from './FinderIcon.jsx'
 
-function FacilityResultCard({ item, first, onNavigate, disabled }) {
+function FacilityResultCard({ item, first, onNavigate, onDetails, disabled }) {
   return <li className={first ? 'facility-card nearest-card' : 'facility-card'}>
     {first && <p className="finder-nearest-label">Nearest reachable facility</p>}
     <div className="finder-result-main">
@@ -16,13 +16,17 @@ function FacilityResultCard({ item, first, onNavigate, disabled }) {
     {item.checkpoint_required && <p className="warning-text">Simulated checkpoint required</p>}
     <div className="finder-result-footer">
       <p className="muted">Facility {item.verification_status} · Route {item.route_verification_status}</p>
-      <button className={first ? 'primary finder-navigate' : 'finder-navigate'} type="button" onClick={() => onNavigate(item)}
-        disabled={disabled} aria-label={`Navigate to ${item.facility_name}`}><FinderIcon name="directions" />Navigate</button>
+      <div className="finder-result-actions">
+        <button type="button" onClick={(event) => onDetails(item, event.currentTarget)}
+          disabled={disabled} aria-label={`View details for ${item.facility_name}`}>View details</button>
+        <button className={first ? 'primary finder-navigate' : 'finder-navigate'} type="button" onClick={() => onNavigate(item)}
+          disabled={disabled} aria-label={`Navigate to ${item.facility_name}`}><FinderIcon name="directions" />Navigate</button>
+      </div>
     </div>
   </li>
 }
 
-export default function FacilityResults({ search, onMore, onRetry, onNavigate }) {
+export default function FacilityResults({ search, onMore, onRetry, onNavigate, onDetails }) {
   const pending = search.status === 'loading'
   const outcome = search.status === 'ready' && outcomeHeading[search.outcome]
   return <section className="facility-panel finder-section" aria-labelledby="facility-results-title">
@@ -50,7 +54,7 @@ export default function FacilityResults({ search, onMore, onRetry, onNavigate })
     </div>}
     {!!search.results.length && <ol className="facility-results-list">
       {search.results.map((item, index) => <FacilityResultCard key={item.facility_id} item={item}
-        first={index === 0} onNavigate={onNavigate} disabled={pending} />)}
+        first={index === 0} onNavigate={onNavigate} onDetails={onDetails} disabled={pending} />)}
     </ol>}
     {search.status === 'ready' && search.hasMore && <button type="button" onClick={onMore}>Show more</button>}
     {search.warnings?.map((warning) => <p className="muted" key={warning}>{warning}</p>)}

@@ -117,18 +117,17 @@ function FloorMap({ asset, ...props }) {
     onArtworkError={onArtworkError} {...props} />
 }
 
-function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route, step, start, destination, onStart, onDestination }) {
+function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route, step, start, destination,
+  selectedKey, onSelectFacility, onResetSelection }) {
   const element = useRef(null)
   const instance = useRef(null)
   const controlsElement = useRef(null)
-  const [selectedKey, setSelected] = useState(null)
   const [filter, setFilter] = useState('')
   const [exploring, setExploring] = useState(false)
   const [artworkReady, setArtworkReady] = useState(legacy)
   const coordinates = useMemo(() => createMapCoordinates(asset.width, asset.height), [asset.width, asset.height])
   const { toMapPoint, bounds, panBounds } = coordinates
   const inspectGraph = import.meta.env.DEV && new URLSearchParams(window.location.search).get('inspect-map') === '1'
-  const selected = options.find((item) => item.key === selectedKey)
   const segments = useMemo(() => floorRouteSegments(route, floor.id), [route, floor.id])
   const fit = () => instance.current?.map.fitBounds(bounds, fitOptions)
 
@@ -151,7 +150,11 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
       if (image.naturalWidth === asset.width && image.naturalHeight === asset.height) setArtworkReady(true)
       else onArtworkError()
     }).on('error', onArtworkError).addTo(map)
-    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false, debounceMoveend: true }))
+    const observer = new ResizeObserver(() => {
+      if (element.current && instance.current?.map === map) {
+        map.invalidateSize({ pan: false, debounceMoveend: true })
+      }
+    })
     observer.observe(element.current)
     return () => {
       observer.disconnect()
@@ -216,7 +219,7 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
       const chosen = option.key === selectedKey
       const item = marker(toMapPoint(option.node), createFacilityPictogram(appearance.path), `facility tone-${appearance.tone}`, {
         title: option.label, alt: option.label, zIndexOffset: option.key === selectedKey ? 100 : 0,
-      }).on('click', () => setSelected(option.key)).addTo(layer)
+      }).on('click', () => onSelectFacility(option.key)).addTo(layer)
       const icon = item.getElement()
       icon.dataset.mapFacility = option.key
       icon.setAttribute('aria-label', [option.label, option.category,
@@ -226,7 +229,7 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
       icon.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
-          setSelected(option.key)
+          onSelectFacility(option.key)
         }
       })
       icon.addEventListener('focus', () => item.openTooltip())
@@ -240,7 +243,10 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
     }
 
     function updateLabels() {
-      const mapRect = element.current.getBoundingClientRect()
+      const canvas = element.current
+      // A queued Leaflet event can outlive the React ref during a floor or page change.
+      if (!canvas || instance.current?.map !== map) return
+      const mapRect = canvas.getBoundingClientRect()
       const controls = controlsElement.current?.querySelector('.map-controls')
       const buttons = Array.from(controls?.children ?? [])
       const controlBounds = buttons.length ? {
@@ -267,7 +273,7 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
     labels.find(({ key }) => key === focusedKey)?.item.getElement()?.focus({ preventScroll: true })
     map.on('moveend resize', updateLabels)
     return () => map.off('moveend resize', updateLabels)
-  }, [graph, options, filter, selectedKey, legacy, inspectGraph, coordinates, toMapPoint, asset,
+  }, [graph, options, filter, selectedKey, onSelectFacility, legacy, inspectGraph, coordinates, toMapPoint, asset,
     start, destination, floor.id, route, step, segments, artworkReady, exploring])
 
   useEffect(() => {
@@ -314,22 +320,11 @@ function MapCanvas({ asset, legacy, onArtworkError, graph, options, floor, route
         aria-label="Interactive floor map. Use arrow keys to pan and plus or minus to zoom." />
       {!artworkReady && <p className="map-loading" role="status">Loading floor artwork…</p>}
       {artworkReady && <div ref={controlsElement}><MapControls onZoom={(delta) => instance.current?.map.setZoom(instance.current.map.getZoom() + delta)}
-        onFit={fit} onReset={() => { setSelected(null); instance.current?.map.stop(); fit() }}
+        onFit={fit} onReset={() => { onResetSelection(); instance.current?.map.stop(); fit() }}
         exploring={exploring} onExplore={() => setExploring((value) => !value)} /></div>}
     </div>
     <MapLegend />
     <p className="map-disclaimer">{asset.disclaimer || demonstrationDisclaimer}</p>
-    {selected ? <div className="facility-detail">
-      <div><h3>{selected.label}</h3>
-        <p className="muted">{[selected.category || 'Map point',
-          selected.node.access_zone === 'screened' && 'Screened area', selected.verification].filter(Boolean).join(' · ')}</p>
-        {selected.description && <p>{selected.description}</p>}
-      </div>
-      <div className="planner-tools">
-        <button type="button" onClick={() => onStart(selected)}>Set as start</button>
-        <button type="button" onClick={() => onDestination(selected)}>Set as destination</button>
-        <button type="button" aria-label="Close location details" onClick={() => setSelected(null)}>×</button>
-      </div>
-    </div> : !graph.facilities.length && <p className="muted facility-detail">No facilities on this floor. Map points remain available in the route planner.</p>}
+    {!graph.facilities.length && <p className="muted map-disclaimer">No facilities on this floor. Map points remain available in the route planner.</p>}
   </section>
 }

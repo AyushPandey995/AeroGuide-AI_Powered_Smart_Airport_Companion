@@ -130,6 +130,14 @@ Mumbai is currently the only implemented airport. The map shows facility markers
 
 Open **Map legend** for the shared facility symbols, simulated screening, start and destination, and the blue route and violet direction step. Each facility category has a local pictogram and a map-specific colour. Select a marker by mouse, touch or keyboard to read its name and category or send it to the route planner. The planner waits for **Find route** and keeps the current simulation settings. At low zoom, the map prioritizes endpoint, active step and key facility labels. Other labels appear as space permits when zooming in, and marker names remain available on hover or focus.
 
+Select a map marker or choose **View details** on a Find Facilities result to open facility information. On desktop it opens on the right. On small screens it opens in a modal sheet. **Navigate** places the destination in the planner and closes details. **Find route** also closes details when a route calculation starts. Guests and signed-in passengers use the same feature.
+
+The 41 Mumbai facility panels use representative photography across all 28 categories. The six demonstration gates use three photographs, two gates each. Both public seating areas and the premium lounge have separate photos, as do the men’s, women’s and accessible washroom categories. Every photo shows a visible **Representative image** label and accessible credits. Photo sources, licences and edits are recorded in [photoCredits.js](frontend/src/data/facilities/photoCredits.js).
+
+AeroGuide bundles 42 WebP files totalling 6,500,676 bytes. The 31 facility photos account for 4,935,598 bytes and the 11 menu photos for 1,565,078 bytes. Café A has a coffee and snack menu, Restaurant A has a separate Indian sample menu, and Food Court A has a vegetable rice example. The expandable menu cards show sample INR prices. Illustrations remain available as image-loading fallbacks. The photos depict examples and do not establish what is available at Mumbai Airport. Ratings and prices are academic demonstration content.
+
+Stage C.4 replaces only the Retail Store A photo with a representative storefront from Amsterdam Schiphol Airport. All 120 automated tests and the Vite build passed again. Retail Store A passed isolated Chrome checks from both the map and Finder at both desktop and both mobile emulation sizes. The other 41 photos, original airport data and map passed integrity checks. The user confirmed all 14 original laptop checks and all three Retail Store A replacement visual checks. Git staging and commit approvals are pending.
+
 Official map research is complete for Mumbai T2, Delhi T3 and Bengaluru T2. Official map reuse permissions are pending. Delhi and Bengaluru are planned for later stages of the approved hybrid expansion.
 
 ## Read-only API
@@ -218,7 +226,7 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-From `frontend`, run `node --test tests/navigation.test.js tests/account.test.js tests/facility-finder.test.js tests/map-assets.test.js`. The alignment test reads the walkable areas and obstacles directly from the SVG and checks every Mumbai edge. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Set `$env:VITE_AEROGUIDE_MAP_FIXTURES = '1'` only in that smoke-test Vite process to enable its fictional floor maps. Use synthetic credentials for verification. Physical mobile testing has not been performed.
+From `frontend`, run `node --test 'tests/*.test.js'` to include the facility-details and photo verification tests. The alignment test reads the walkable areas and obstacles directly from the SVG and checks every Mumbai edge. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Set `$env:VITE_AEROGUIDE_MAP_FIXTURES = '1'` only in that smoke-test Vite process to enable its fictional floor maps. Use synthetic credentials for verification. Physical mobile testing has not been performed.
 
 ## Folder structure
 
