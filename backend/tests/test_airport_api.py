@@ -54,7 +54,7 @@ class AirportApiTests(TemporaryDatabase, IsolatedAsyncioTestCase):
 
     async def test_catalog_endpoints_and_source_fields(self):
         paths_and_counts = {
-            "/api/airports": 2,
+            "/api/airports": 3,
             "/api/airports/bom/terminals": 1,
             "/api/airports/bom/terminals/bom-t2/floors": 1,
             DEMO_PATH + "/navigation-nodes": 51,

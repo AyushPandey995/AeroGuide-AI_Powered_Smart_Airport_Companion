@@ -138,7 +138,66 @@ AeroGuide bundles 42 WebP files totalling 6,500,676 bytes. The 31 facility photo
 
 Stage C.4 replaces only the Retail Store A photo with a representative storefront from Amsterdam Schiphol Airport. All 120 automated tests and the Vite build passed again. Retail Store A passed isolated Chrome checks from both the map and Finder at both desktop and both mobile emulation sizes. The other 41 photos, original airport data and map passed integrity checks. The user confirmed all 14 original laptop checks and all three Retail Store A replacement visual checks. Git staging and commit approvals are pending.
 
-Official map research is complete for Mumbai T2, Delhi T3 and Bengaluru T2. Official map reuse permissions are pending. Delhi and Bengaluru are planned for later stages of the approved hybrid expansion.
+Official map research covers Mumbai T2, Delhi T3 and Bengaluru T2. Official map reuse permissions are pending. Delhi has an independently designed Terminal 3 departures demonstration. Bengaluru remains planned.
+
+## Review Delhi on Windows
+
+The normal startup above continues to seed Mumbai only. For Delhi review, use an isolated copy of the current SQLite database. Dependencies must already be installed. These commands use backend port 8014 and the existing trusted frontend port 5173. If either port is occupied, leave the running server alone. A different frontend origin requires separate review.
+
+For the charging update, a backup of the previous Delhi review database was successfully seeded twice. It gained only the new facility, its node and two directed edges. The map asset key is unchanged. Restarting the isolated backend on a compatible earlier review copy can apply those inserts. Use the fresh backup steps below if previous seed records or the loaded geometry conflict. Keep earlier review databases until cleanup is approved.
+
+**PowerShell window 1**
+
+```powershell
+Set-Location "C:\Users\ayush\Videos\AeroGuide\backend"
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 8014)
+try { $listener.Start() } finally { $listener.Stop() }
+$original = (Get-Item -LiteralPath '.\aeroguide.sqlite3').FullName
+$originalHash = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash
+$originalTime = (Get-Item -LiteralPath $original).LastWriteTimeUtc
+$scratch = New-Item -ItemType Directory -Force -Path (Join-Path (Split-Path -Parent (Get-Location).Path) '.verify')
+$env:AEROGUIDE_REVIEW_DB = Join-Path $scratch.FullName ('aeroguide-del-' + [guid]::NewGuid().ToString('N') + '.sqlite3')
+$reviewDb = $env:AEROGUIDE_REVIEW_DB
+.\.venv\Scripts\python.exe -c "import sqlite3, sys; from pathlib import Path; source=sqlite3.connect(Path(sys.argv[1]).as_uri()+'?mode=ro', uri=True); target=sqlite3.connect(sys.argv[2]); source.backup(target); target.close(); source.close()" $original $reviewDb
+if ($LASTEXITCODE -ne 0) { throw 'SQLite backup failed' }
+Write-Output $reviewDb
+.\.venv\Scripts\python.exe -c "import os, uvicorn; from pathlib import Path; from app.database import create_database_engine; from app.main import create_app; uvicorn.run(create_app(create_database_engine(Path(os.environ['AEROGUIDE_REVIEW_DB'])), allow_insecure_auth_cookie=True), host='127.0.0.1', port=8014)"
+```
+
+`AEROGUIDE_REVIEW_DB` is a temporary PowerShell environment value read by the command above. The normal application does not use it. The explicitly supplied engine loads Delhi and Mumbai into the backup. The local HTTP cookie exception still requires a loopback connection.
+
+**PowerShell window 2**
+
+```powershell
+Set-Location "C:\Users\ayush\Videos\AeroGuide\frontend"
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 5173)
+try { $listener.Start() } finally { $listener.Stop() }
+Invoke-RestMethod -Uri 'http://127.0.0.1:8014/api/health'
+$airports = Invoke-RestMethod -Uri 'http://127.0.0.1:8014/api/airports'
+$airports.iata_code
+$env:VITE_API_BASE_URL = 'http://127.0.0.1:8014'
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Expect `ok`, `connected`, `BOM` and `DEL` before Vite starts. Open [the local review in an incognito Chrome window](http://127.0.0.1:5173/). This keeps review cookies separate from your normal Chrome session.
+
+1. Continue as guest or sign in with an existing account copied into the review database. Open **Airport Navigation** and select **Indira Gandhi International Airport (DEL)**. **Terminal 3** and **Departures demonstration area** should be selected automatically.
+2. Explore both piers. Set **West Entrance** as the start and **Demo Gate E3** as the destination. Select **Eligible departing passenger** and click **Find route**. Check the simulated checkpoint, cross-concourse and step highlights. In **Landside only**, the route to the screened gate should be unavailable.
+3. Open **East Hall Café**, **Cross-Concourse Restaurant** and **East Concourse Food Court** from the map. Check the separate expandable menus, illustrative ratings and sample-price notice. Open **Cross-Concourse Travel Shop** and check its representative photograph and credits.
+4. In **Find Facilities**, select Delhi, set **East Entrance**, and search for **Café**. Open **East Hall Café** from the result, then select **Navigate**. Confirm the planner fills in the destination and waits for **Find route**. Switch to **Mumbai (BOM)** and check that the Delhi route and selections clear.
+5. Locate **Landside Charging Station** on the public spine near **Central Hall Seating**. Open its details and check the representative photo, description and credits. Search for **Charging station** from each entrance in **Landside access only** and expect only the landside result. Select **Eligible departing passenger** and search again. Expect the landside station first and **West Pier Charging Station** second. Open the landside result, choose **Navigate**, then click **Find route** and confirm the route has no simulated checkpoint.
+
+Stop both servers with **Ctrl+C** in their own windows and close the incognito window. In window 2, run `Remove-Item Env:VITE_API_BASE_URL`. In window 1, compare the original file and clear the temporary setting.
+
+```powershell
+$sameHash = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash -eq $originalHash
+$sameTime = (Get-Item -LiteralPath $original).LastWriteTimeUtc -eq $originalTime
+if (!$sameHash -or !$sameTime) { throw 'The original database changed during the review window' }
+Remove-Item Env:AEROGUIDE_REVIEW_DB
+Write-Output "Review database retained at $reviewDb"
+```
+
+Use the normal commands in **Run and verify** to return to Mumbai. Keep the review database until approval to remove it. For later cleanup, check the printed path is the review file under `.verify` and that both review servers have stopped before removing that exact file with `Remove-Item -LiteralPath $reviewDb`.
 
 ## Read-only API
 
@@ -215,7 +274,7 @@ Errors contain an `error` object with a `code`, `message`, and an optional `fiel
 
 FastAPI creates missing tables in `backend/aeroguide.sqlite3` on startup and loads eligible missing records from the bundled datasets. All seed inserts use one transaction. A conflict rolls back that seed attempt. Restarts preserve compatible records and feedback. Insert-only seeding does not apply later edits to existing rows automatically.
 
-The database supports multiple airports, terminals, and floors. To add an airport later, place its `dataset.json` in a separate directory under `backend/app/data/airports/`. Use the BOM bundle as a format reference. Keep one airport per bundle, reuse existing category IDs for shared categories, and choose new globally unique IDs prefixed with the airport ID for airport-specific rows. Include source and review information at the level each source supports. Restart the backend and run the tests. Fictional test data belongs in `backend/tests/fixtures/`.
+The database supports multiple airports, terminals, and floors. To add an airport later, place its `dataset.json` in a separate directory under `backend/app/data/airports/`. Keep one airport per bundle, reuse existing category IDs and prefix airport-specific IDs. Include source and review information at the level each source supports. Verify new bundles with an isolated factory instance first. The normal startup remains scoped to Mumbai during Delhi review. Fictional test data belongs in `backend/tests/fixtures/`.
 
 Free Render hosting uses temporary local storage. If the SQLite file is lost at restart, redeploy, or spin-down, AeroGuide can recreate the bundled catalog offline. User accounts, sessions, feedback and database-only edits cannot be recovered automatically after file loss. Address account persistence before public deployment. [Render free hosting storage limits](https://render.com/docs/free#local-files-lost-on-redeploy)
 
@@ -226,7 +285,7 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-From `frontend`, run `node --test 'tests/*.test.js'` to include the facility-details and photo verification tests. The alignment test reads the walkable areas and obstacles directly from the SVG and checks every Mumbai edge. The browser smoke test uses Chrome DevTools Protocol, a disposable Chrome profile and a temporary backend database seeded with the BOM and fictional airport fixtures. Set `$env:VITE_AEROGUIDE_MAP_FIXTURES = '1'` only in that smoke-test Vite process to enable its fictional floor maps. Use synthetic credentials for verification. Physical mobile testing has not been performed.
+From `frontend`, run `node --test 'tests/*.test.js'` to include facility details, photo and SVG alignment tests for both airports. From the repository root, the Chrome smoke script accepts `node frontend/tests/browser-smoke.mjs http://127.0.0.1:9229 --delhi` with a disposable Chrome profile, the isolated review servers above and the matching `VITE_API_BASE_URL` in the smoke process. Set `AEROGUIDE_SMOKE_SCREENSHOTS` to an existing output directory to capture evidence. The standard smoke mode also requires the fictional fixture dataset and `VITE_AEROGUIDE_MAP_FIXTURES=1` in its Vite process. Use synthetic credentials for automated verification. Mobile verification uses Chrome emulation.
 
 ## Folder structure
 
@@ -238,6 +297,7 @@ From `frontend`, run `node --test 'tests/*.test.js'` to include the facility-det
 | `backend/app/` | FastAPI entry point and SQLAlchemy database connection |
 | `backend/app/models/`, `backend/app/services/`, `backend/app/routers/` | Database models, startup seeding, airport and route APIs, and authentication |
 | `backend/app/data/airports/bom/` | Bundled Mumbai demonstration records |
+| `backend/app/data/airports/del/` | Bundled Delhi departures demonstration records |
 | `backend/tests/` | Database, API, reachability, and security tests with isolated fixtures |
 | `backend/.venv/` | Local Python virtual environment |
 | `requirements.txt` | Python dependency list |

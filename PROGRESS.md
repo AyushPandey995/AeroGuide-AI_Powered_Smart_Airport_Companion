@@ -383,6 +383,28 @@ Design independent map shapes, terminal layouts and navigation graphs for Delhi 
 
 Preserve the approved Mumbai map and the shared Leaflet architecture, facility icons, routing engine, authentication and application functionality. Keep the academic demonstration disclaimer on all independently created layouts until authorized official maps become available.
 
+#### B.2.4 — Delhi Terminal 3 departures demonstration
+
+The ninth local commit, `76c336ab3b4d3730c7845a47fc51668d55c664f7`, sealed the approved Mumbai facility details and photograph work. The user approved the Delhi outline in B.2.4.A. B.2.4.B implemented an independent U-shaped terminal on a 1600 × 1000 SVG with 55 nodes, 108 directed edges and 35 facilities across 24 shared categories. The hall, two entrances and public spine connect at two simulated checkpoints to a screened cross-concourse and two piers with six demonstration gates. The open gap has no walkway. The existing map manifest and airport-scoped API serve Delhi through the Navigation and Finder selectors. The academic disclaimer remains visible.
+
+Delhi facility details use separate facility IDs, seven illustrative commercial ratings and the shared café, restaurant and food court sample menus with eleven distinct menu photographs. The existing photograph catalogue supplies representative photographs, credits and illustration fallbacks. All 42 WebPs remain byte-identical and total 6,500,676 bytes. The production Vite build contains one copy of each.
+
+B.2.4.C passed 87 backend and 40 frontend tests with zero failures, errors or skips. The independent route oracle matched all 12 eligible entrance-to-gate routes. Each simulated checkpoint independently reaches both piers. With both disabled, unscreened passengers cannot reach any gate. Delhi geometry tests cover all nodes, facility anchors and directed edges, including the route casing and obstacle clearance. Mumbai retained its 51 nodes, 99 directed edges, 41 facilities and 28 categories. Isolated API tests reproduced its 340-second Gate A and Gate F routes, 15-second landside walk, and 55-second and 340-second eligible charging results with the required checkpoint for Charging Station B.
+
+Isolated Chrome passed at 1366 × 768, 1920 × 1080, and mobile emulation at 360 × 800 and 390 × 844. Checks covered map and touch controls, keyboard activation, facility details, menus, credited photos, route highlights, airport switching, Finder handoff and authenticated access. No unexpected external requests, uncaught exceptions, duplicate maps or horizontal overflow were detected. The isolated SQLite backup preserved all original rows, and before-and-after SHA-256 hashes and modification timestamps matched for all 45 protected files. The original database passed integrity checks with its 12 tables. The README records the Windows review commands and temporary database procedure.
+
+The user subsequently passed all 18 original Delhi laptop checks and approved the terminal design and existing functionality. B.2.6 combined airport selection and integration remain pending. Bengaluru is planned to offer equivalent facility details, illustrative commercial ratings and separate sample menus using the approved shared photos, with its own independently designed garden-inspired terminal and navigation graph. Overall estimated progress remains 35%, with ₹0 additional expenditure.
+
+#### B.2.4.E — Delhi landside charging
+
+Manual review identified the missing landside charging option. Added **Landside Charging Station** beside the public circulation spine near Central Hall Seating. Delhi now has 36 facilities, 56 nodes and 110 directed edges. The station uses the shared charging icon, illustrative description, representative photograph and credits. The approved SVG and screened West Pier Charging Station remain unchanged. The map fingerprint was updated for the single new anchor and its two directed links.
+
+All 89 backend and 41 frontend tests passed with zero failures, errors or skips. The route oracle and geometry checks passed. From both entrances, landside searches return the new station only. Eligible unscreened searches rank it first and mark the screened station as requiring a simulated checkpoint. Focused isolated Chrome checks confirmed both details entry points, representative credits, Finder ranking, manual route confirmation and unchanged passenger eligibility. Chrome also confirmed that the accessible washroom, drinking water, seating, ATM and information desk markers render. The backend verified that all five are discoverable and reachable from both entrances without a checkpoint.
+
+The production build passed with all 42 unchanged WebP photographs totalling 6,500,676 bytes. Before-and-after SHA-256 hashes and modification timestamps matched for all 45 protected files. Repeated startup seeding on a backup of an earlier Delhi review database inserted only the new facility, its node and two edges. The earlier review database was preserved. The original SQLite database passed its read-only integrity check.
+
+Manual approval of the new station is pending. Bengaluru's independently designed illustrative terminal must include at least one landside and one screened charging station. Overall estimated progress remains 35%, with ₹0 additional expenditure.
+
 ## Chunk 10 planned internal milestones
 
 | Milestone | Planned work |

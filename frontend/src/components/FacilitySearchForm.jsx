@@ -4,6 +4,7 @@ import FinderIcon from './FinderIcon.jsx'
 import PassengerSimulation from './PassengerSimulation.jsx'
 import StatusMessage from './StatusMessage.jsx'
 import { simulationLabel } from '../services/facilitySearch.js'
+import { floorLabel } from '../services/floorLabel.js'
 
 export default function FacilitySearchForm({
   draft, onChange, choices, locations, locationHint, onLocate, onConfirmLocation, categoryProps, terminals,
@@ -11,7 +12,7 @@ export default function FacilitySearchForm({
 }) {
   const terminal = terminals.data?.find(({ id }) => id === draft.destinationTerminal)
   const floor = destinationFloors.data?.find(({ id }) => id === draft.destinationFloor)
-  const scope = terminal ? `${terminal.name}${floor ? ` · Level ${floor.level}` : ' · All levels'}` : 'All terminals'
+  const scope = terminal ? `${terminal.name} · ${floor ? floorLabel(floor.level, floor.label) : 'All levels'}` : 'All terminals'
   const preference = draft.preference === 'step_free' ? 'Step-free' : 'Fastest'
   return <form className="finder-form" onSubmit={(event) => { event.preventDefault(); if (canSearch) onSearch() }}>
     <section className="finder-section" aria-labelledby="finder-location-title">
@@ -54,7 +55,7 @@ export default function FacilitySearchForm({
             <select id="facility-destination-floor" value={draft.destinationFloor} disabled={!draft.destinationTerminal}
               onChange={(event) => onChange({ destinationFloor: event.target.value })}>
               <option value="">All levels</option>
-              {(destinationFloors.data ?? []).map((item) => <option key={item.id} value={item.id}>Level {item.level}</option>)}
+              {(destinationFloors.data ?? []).map((item) => <option key={item.id} value={item.id}>{floorLabel(item.level, item.label)}</option>)}
             </select>
           </label>
           <label className="field">Route preference

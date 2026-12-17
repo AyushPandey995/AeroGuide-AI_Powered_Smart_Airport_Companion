@@ -62,6 +62,7 @@ class RouteNodeResponse(BaseModel):
     terminal_id: str
     floor_id: str
     floor_level: int
+    floor_label: str
     floor_verification_status: VerificationStatus
     access_zone: AccessZone
     x: float

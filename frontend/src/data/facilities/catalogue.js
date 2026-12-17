@@ -90,22 +90,68 @@ const bomFacilityPhotos = {
   stairs: ['stairs-landing'],
 }
 
+const cafeMenu = sampleMenu({ cappuccino: 180, espresso: 120, 'grilled-cheese': 210, 'chocolate-muffin': 130, croissant: 150 })
+const restaurantMenu = sampleMenu({ 'paneer-butter-masala': 320, 'vegetable-biryani': 290, 'dal-tadka': 240, 'butter-naan': 90, 'gulab-jamun': 140 })
+const foodCourtMenu = { menu: sampleMenu({ 'vegetable-rice': 290 }), menuTitle: 'Example food option' }
+
 const bomCommercialDetails = {
-  'cafe-west': { rating: 4.2, menu: sampleMenu({ cappuccino: 180, espresso: 120, 'grilled-cheese': 210, 'chocolate-muffin': 130, croissant: 150 }) },
-  'restaurant-a': {
-    rating: 4.3,
-    menu: sampleMenu({ 'paneer-butter-masala': 320, 'vegetable-biryani': 290, 'dal-tadka': 240, 'butter-naan': 90, 'gulab-jamun': 140 }),
-  },
-  'food-court-a': { rating: 4.0, menu: sampleMenu({ 'vegetable-rice': 290 }), menuTitle: 'Example food option' },
+  'cafe-west': { rating: 4.2, menu: cafeMenu },
+  'restaurant-a': { rating: 4.3, menu: restaurantMenu },
+  'food-court-a': { rating: 4.0, ...foodCourtMenu },
   'bookshop-a': { rating: 4.1 },
   'retail-a': { rating: 4.0 },
   'duty-free-a': { rating: 4.2 },
   'lounge-a': { rating: 4.4 },
 }
 
+const delFacilityPhotos = {
+  'terminal-entrance': ['entrance-west', 'entrance-east'],
+  'check-in': ['check-in-west', 'check-in-east'],
+  'security-checkpoint': ['security-west', 'security-east'],
+  'boarding-gate-osaka': ['gate-w1', 'gate-w2'],
+  'boarding-gate-muan': ['gate-w3', 'gate-e1'],
+  'boarding-gate-nadi': ['gate-e2', 'gate-e3'],
+  washroom: ['washroom-men'],
+  'washroom-women': ['washroom-women'],
+  'washroom-accessible': ['washroom-accessible'],
+  'charging-station': ['west-charge', 'landside-charging'],
+  'drinking-water': ['water-public', 'water-east'],
+  'departure-lounge': ['west-seating', 'public-seating'],
+  'public-seating-b': ['east-seating'],
+  'baby-care': ['baby-care'],
+  'premium-lounge': ['lounge'],
+  'cafe-interior': ['cafe'],
+  'restaurant-seating': ['restaurant'],
+  'food-court': ['food-court'],
+  bookshop: ['bookshop'],
+  'retail-shop': ['retail'],
+  'duty-free-shop': ['duty-free'],
+  'information-desk': ['information'],
+  'lost-and-found': ['lost-property'],
+  'first-aid-room': ['first-aid'],
+  pharmacy: ['pharmacy'],
+  atm: ['atm'],
+  'currency-exchange': ['currency'],
+}
+
+const delCommercialDetails = {
+  cafe: { rating: 4.1, menu: cafeMenu },
+  restaurant: { rating: 4.4, menu: restaurantMenu },
+  'food-court': { rating: 4.0, ...foodCourtMenu },
+  bookshop: { rating: 4.2 },
+  retail: { rating: 4.1 },
+  'duty-free': { rating: 4.2 },
+  lounge: { rating: 4.3 },
+}
+
+function buildCatalogue(prefix, photoGroups, commercialDetails) {
+  return Object.fromEntries(Object.entries(photoGroups).flatMap(([photo, ids]) =>
+    ids.map((id) => [prefix + id, { ...commercialDetails[id], images: [photo] }])))
+}
+
 const airportCatalogues = {
-  bom: Object.fromEntries(Object.entries(bomFacilityPhotos).flatMap(([photo, ids]) =>
-    ids.map((id) => [bomPrefix + id, { ...bomCommercialDetails[id], images: [photo] }]))),
+  bom: buildCatalogue(bomPrefix, bomFacilityPhotos, bomCommercialDetails),
+  del: buildCatalogue('del-t3-departures-facility-', delFacilityPhotos, delCommercialDetails),
 }
 
 const own = (object, key) => object && Object.hasOwn(object, key) ? object[key] : undefined

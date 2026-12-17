@@ -1,10 +1,15 @@
 import bomUrl from './assets/bom-t2-l4.svg?no-inline'
 import bomSource from './assets/bom-t2-l4.svg?raw'
+import delUrl from './assets/del-t3-departures.svg?no-inline'
+import delSource from './assets/del-t3-departures.svg?raw'
 import { demonstrationDisclaimer, resolveMapAsset } from './mapAssets.js'
 import { mapManifest } from './mapManifest.js'
 
 const manifest = { ...mapManifest }
-const assets = { 'bom-passenger-artwork': { url: bomUrl, source: bomSource, format: 'svg' } }
+const assets = {
+  'bom-passenger-artwork': { url: bomUrl, source: bomSource, format: 'svg' },
+  'del-departures-artwork': { url: delUrl, source: delSource, format: 'svg' },
+}
 
 // The disposable Chrome suite also exercises two fictional floors. The production build omits them.
 const fixtureKeys = new Set()

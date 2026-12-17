@@ -8,6 +8,8 @@ import { photoCredits } from '../src/data/facilities/photoCredits.js'
 // Connect to a disposable Chrome profile started by the local verification harness.
 const debugging = process.argv[2]
 const focusedPhotos = process.argv.includes('--facility-photos-only')
+const delhiOnly = process.argv.includes('--delhi')
+const delhiChargingOnly = process.argv.includes('--delhi-charging')
 const screenshots = process.env.AEROGUIDE_SMOKE_SCREENSHOTS
 const origin = process.env.AEROGUIDE_SMOKE_FRONTEND ?? 'http://127.0.0.1:5173'
 const api = process.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -228,12 +230,12 @@ async function pan(mouse) {
   await eventually(async () => await transform() !== before, 'pointer pans the map')
 }
 
-async function pinch() {
+async function pinch(start = '[title="Passenger Entrance A"]', finish = '[title="Demo Boarding Gate A"]') {
   const { x, y } = await markerBox(false)
-  const distance = () => evaluate(() => Math.abs(
-    document.querySelector('[title="Passenger Entrance A"]').getBoundingClientRect().x -
-    document.querySelector('[title="Demo Boarding Gate A"]').getBoundingClientRect().x,
-  ))
+  const distance = () => evaluate((start, finish) => Math.abs(
+    document.querySelector(start).getBoundingClientRect().x -
+    document.querySelector(finish).getBoundingClientRect().x,
+  ), start, finish)
   const before = await distance()
   const touchPoints = (offset) => [{ x: x - offset, y, id: 1 }, { x: x + offset, y, id: 2 }]
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(24) })
@@ -971,6 +973,202 @@ function routeRequest(start, destination, preference, eligibility) {
   })
 }
 
+async function chromeDelhiFlow() {
+  const del = 'del-t3-departures-facility-'
+  const marker = (id) => `[data-map-facility="${del + id}"]`
+  const assertLayout = async () => assert.ok(await evaluate(() =>
+    document.documentElement.scrollWidth === document.documentElement.clientWidth &&
+    document.querySelectorAll('.leaflet-container').length <= 1))
+  const artwork = async (id) => eventually(() => evaluate((id) =>
+    !!document.querySelector('.map-canvas[data-map-ready="true"] img[src*="' + id + '"]'), id), id)
+  async function capture(name, element) {
+    if (!screenshots) return
+    if (element) await evaluate((selector) => document.querySelector(selector).scrollIntoView({ block: 'center' }), element)
+    await delay(180)
+    const { data } = await send('Page.captureScreenshot', { format: 'png' })
+    await writeFile(join(screenshots, `delhi-${name}.png`), Buffer.from(data, 'base64'))
+  }
+
+  await send('Page.navigate', { url: origin + '/login' })
+  await byText('Continue as Guest')
+  await checkScreen('/home', 'Welcome to AeroGuide, guest')
+  await click('nav a[href="/navigation"]')
+  await choose('#Airport', 'del')
+  await choose('#Terminal', 'del-t3')
+  await choose('#Floor', 'del-t3-departures')
+  await artwork('del-t3-departures.svg')
+  assert.equal(await textOf('#Floor option:checked'), 'Departures demonstration area')
+  assert.ok(await bodyIncludes('Academic demonstration map — illustrative layout, not to scale. Not intended for real-world airport navigation.'))
+
+  for (const [width, height, mobile] of [[1366, 768, false], [1920, 1080, false], [360, 800, true], [390, 844, true]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 2 })
+    await byText('Fit floor')
+    await assertLayout()
+    if (width === 1366 || width === 390) await capture(`map-${width}`, '.map-stage')
+    if (mobile) {
+      await byText('Explore map')
+      await markerBox()
+      await pan(false)
+      await byText('Fit floor')
+      await pinch(marker('entrance-west'), marker('gate-e3'))
+      await byText('Stop exploring')
+    } else {
+      await click('[aria-label="Zoom in"]')
+      await pan(true)
+      await click('[aria-label="Zoom out"]')
+      await evaluate(() => document.querySelector('.map-canvas').focus())
+      await key('ArrowLeft', 37)
+    }
+    await byText('Reset map')
+    await eventually(() => exists(marker('cafe')), 'Delhi café marker')
+    if (mobile) await touch(marker('cafe'))
+    else {
+      await evaluate((selector) => document.querySelector(selector).focus(), marker('cafe'))
+      await key('Enter', 13)
+    }
+    await eventually(() => exists(detailsPanel), 'Delhi café details')
+    assert.equal(await textOf(`${detailsPanel} h3`), 'East Hall Café')
+    assert.equal(await textOf('.facility-rating strong'), 'Illustrative rating')
+    assert.equal(await exists('dialog.facility-details-sheet[open]'), mobile)
+    assert.ok((await textOf(detailsPanel)).includes('Sample menu and prices — for academic demonstration only.'))
+    assert.ok((await textOf('.facility-credit')).includes('source'))
+    assert.ok((await textOf('.facility-photo figcaption')).includes('Representative image'))
+    if (width === 1366 || width === 390) {
+      await capture(`cafe-${width}`, detailsPanel)
+      await click('.facility-menu-card summary')
+      await evaluate(() => document.querySelector('.facility-menu-card').scrollIntoView({ block: 'nearest' }))
+      assert.ok((await textOf('.facility-menu-card[open]')).includes('₹180'))
+      await capture(`cafe-menu-${width}`)
+    }
+    await key('Escape', 27)
+    await eventually(async () => !await exists(detailsPanel), 'Escape closes Delhi details')
+    console.log(`Delhi ${width}×${height} map, controls and café panel passed`)
+  }
+
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false })
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await byText('Fit floor')
+  for (const [id, heading, price] of [['restaurant', 'Cross-Concourse Restaurant', '₹320'],
+    ['food-court', 'East Concourse Food Court', '₹290'], ['retail', 'Cross-Concourse Travel Shop', null]]) {
+    await click(marker(id))
+    await eventually(() => exists(detailsPanel), heading)
+    assert.equal(await textOf(`${detailsPanel} h3`), heading)
+    assert.equal(await textOf('.facility-rating strong'), 'Illustrative rating')
+    if (id !== 'food-court') await capture(id, detailsPanel)
+    if (price) {
+      await click('.facility-menu-card summary')
+      assert.ok((await textOf('.facility-menu-card[open]')).includes(price))
+      if (id === 'restaurant') {
+        await evaluate(() => document.querySelector('.facility-menu-card').scrollIntoView({ block: 'nearest' }))
+        await capture('restaurant-menu')
+      }
+    } else {
+      assert.ok((await textOf('.facility-credit')).includes('Donald Trung Quoc Don'))
+    }
+    await click(detailsClose)
+  }
+  await choose('#start-node', del + 'entrance-west')
+  await choose('#destination-node', del + 'gate-e3')
+  await click('input[value="eligible_departure"]')
+  await byText('Find route')
+  await eventually(() => exists('[data-route-edge]'), 'Delhi route across both concourses')
+  await byText('Next step')
+  await eventually(() => exists('[data-step-edge]'), 'Delhi step highlight')
+  await capture('route', '.map-stage')
+  await choose('#Airport', 'bom')
+  await artwork('bom-t2-l4.svg')
+  assert.ok(!(await exists('[data-route-edge], [data-step-edge], .facility-details-panel')))
+  assert.equal(await evaluate(() => document.querySelector('#start-node').value), '')
+  await capture('comparison-mumbai', '.map-stage')
+
+  await click('nav a[href="/facilities"]')
+  await checkScreen('/facilities', 'Find Facilities')
+  await choose('#Airport', 'del')
+  await chooseFinderLocation(del + 'entrance-east', 'East Entrance')
+  await chooseFinderCategory('Cafe')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).includes('East Hall Café'), 'Delhi café Finder')
+  assert.deepEqual(await resultNames(), ['East Hall Café'])
+  await capture('finder', '.facility-card')
+  await click('[aria-label="View details for East Hall Café"]')
+  await eventually(() => exists(detailsPanel), 'Finder café details')
+  const beforeHandoff = routeRequests
+  await click('.facility-details-actions .primary')
+  await eventually(() => evaluate((id) => location.pathname === '/navigation' &&
+    document.querySelector('#destination-node')?.value === id, del + 'cafe'), 'Delhi navigation handoff')
+  assert.ok(!(await exists(detailsPanel)))
+  assert.equal(routeRequests, beforeHandoff)
+  await byText('Find route')
+  await eventually(() => exists('[data-route-edge]'), 'manually confirmed Delhi Finder route')
+
+  await send('Network.clearBrowserCookies')
+  await evaluate(() => localStorage.clear())
+  await send('Page.navigate', { url: origin + '/register' })
+  await checkScreen('/register', 'Create your account')
+  await fillAccount(`delhi-${Date.now()}@example.test`, 'Temporary Delhi smoke password', 'Delhi Traveller')
+  await byText('Create Account')
+  await checkScreen('/home', 'Welcome, Delhi')
+  await click('nav a[href="/navigation"]')
+  await choose('#Airport', 'del')
+  await artwork('del-t3-departures.svg')
+  await assertLayout()
+  console.log('Delhi menu and photo credits, route and step overlay, Mumbai switch, Finder handoff and authenticated Delhi passed')
+}
+
+async function chromeDelhiChargingFlow() {
+  const del = 'del-t3-departures-facility-'
+  const mapMarker = (id) => `[data-map-facility="${del + id}"]`
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false })
+  await send('Page.navigate', { url: origin + '/login' })
+  await byText('Continue as Guest')
+  await checkScreen('/home', 'Welcome to AeroGuide, guest')
+  await click('nav a[href="/navigation"]')
+  await choose('#Airport', 'del')
+  await eventually(() => exists('.map-canvas[data-map-ready="true"] img[src*="del-t3-departures.svg"]'), 'updated Delhi map')
+  for (const id of ['landside-charging', 'washroom-accessible', 'water-public', 'public-seating', 'atm', 'information']) {
+    await eventually(() => evaluate((selector) =>
+      !!document.querySelector(selector)?.getClientRects().length, mapMarker(id)), 'visible marker ' + id)
+  }
+  const checkChargingDetails = async () => {
+    await eventually(() => evaluate((selector) =>
+      !!document.querySelector(selector + ' img[src*="charging-station.webp"]')?.naturalWidth, detailsPanel), 'charging photograph')
+    assert.equal(await textOf(`${detailsPanel} h3`), 'Landside Charging Station')
+    assert.ok((await textOf(detailsPanel)).includes('A location labelled as a charging point in the demonstration.'))
+    assert.ok((await textOf(detailsPanel)).includes('Representative image'))
+    assert.equal(await evaluate((selector) => document.querySelectorAll(selector + ' .facility-credit a').length, detailsPanel), 2)
+  }
+  await click(mapMarker('landside-charging'))
+  await checkChargingDetails()
+  await click(detailsClose)
+  await click('nav a[href="/facilities"]')
+  await choose('#Airport', 'del')
+  await chooseFinderLocation(del + 'entrance-west', 'West Entrance')
+  await chooseFinderCategory('Charging station')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).includes('Landside Charging Station'), 'landside charging result')
+  assert.deepEqual(await resultNames(), ['Landside Charging Station'])
+  assert.equal(await simulationStatus(), 'Landside only · Unscreened')
+  await click('input[value="eligible_departure"]')
+  await byText('Search')
+  await eventually(async () => (await resultNames()).length === 2, 'eligible charging results')
+  assert.deepEqual(await resultNames(), ['Landside Charging Station', 'West Pier Charging Station'])
+  assert.equal(await simulationStatus(), 'Eligible departure · Unscreened')
+  await click('[aria-label="View details for Landside Charging Station"]')
+  await checkChargingDetails()
+  const before = routeRequests
+  await click('.facility-details-actions .primary')
+  await eventually(() => evaluate((id) => location.pathname === '/navigation' &&
+    document.querySelector('#destination-node')?.value === id, del + 'landside-charging'), 'charging handoff')
+  assert.ok(!(await exists(detailsPanel)))
+  assert.equal(routeRequests, before)
+  assert.ok(await exists('input[value="eligible_departure"]:checked'))
+  await byText('Find route')
+  await eventually(() => exists('[data-route-edge]'), 'manually confirmed landside route')
+  assert.ok(!(await bodyIncludes('Simulated checkpoints ·')))
+  console.log('Delhi charging map, credits, landside and eligible Finder results, essential facility markers and manual-confirmation handoff passed.')
+}
+
 async function runSmoke() {
   await send('Page.enable')
   await send('Runtime.enable')
@@ -981,6 +1179,21 @@ async function runSmoke() {
   await send('Page.addScriptToEvaluateOnNewDocument', {
     source: 'window.__gpsCalls=0; const original=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation); navigator.geolocation.getCurrentPosition=(...args)=>{window.__gpsCalls++;return original(...args)};',
   })
+
+  if (delhiChargingOnly) {
+    await chromeDelhiChargingFlow()
+    assert.deepEqual(external, [])
+    assert.deepEqual(browserErrors, [])
+    return
+  }
+
+  if (delhiOnly) {
+    await chromeDelhiFlow()
+    assert.deepEqual(external, [])
+    assert.deepEqual(browserErrors, [])
+    console.log('Delhi smoke passed without external HTTP requests or uncaught browser errors.')
+    return
+  }
 
   if (focusedPhotos) {
     await send('Page.navigate', { url: origin + '/login' })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { floorLabel } from '../services/floorLabel.js'
 
 const preferences = { fastest: 'Fastest', step_free: 'Step-free', shortest_distance: 'Shortest distance' }
 const timeLabel = (seconds) => `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} sec`
@@ -7,7 +8,7 @@ export default function RouteDirections({ route, selectedStep, onStep, draft, te
   const [expanded, setExpanded] = useState(true)
   const start = route?.nodes[0]
   const end = route?.nodes.at(-1)
-  const place = (node) => `${terminalNames[node.terminal_id] ?? node.terminal_id} · Level ${node.floor_level}`
+  const place = (node) => `${terminalNames[node.terminal_id] ?? node.terminal_id} · ${floorLabel(node.floor_level, node.floor_label)}`
 
   return <section className="panel directions" data-expanded={expanded} aria-labelledby="directions-title">
     <div className="panel-title">

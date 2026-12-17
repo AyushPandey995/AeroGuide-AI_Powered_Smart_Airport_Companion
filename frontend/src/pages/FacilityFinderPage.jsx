@@ -174,7 +174,7 @@ export default function FacilityFinderPage({ airports, airport, onAirport, onNav
       <FacilityDetailsPanel key={selected.facility_id} facility={{
         id: selected.facility_id, name: selected.facility_name, categoryId: selected.category.id,
         category: selected.category.name, airportId: airportKey, airportName: airport?.name,
-        terminalName: selected.terminal_name, floorLevel: selected.floor_level,
+        terminalName: selected.terminal_name, floorLevel: selected.floor_level, floorName: selected.floor_label,
         checkpointRequired: selected.checkpoint_required, verification: selected.verification_status,
       }} onClose={closeDetails} onNavigate={() => openResult(selected)} canNavigate={canSearch && search.status === 'ready'} />
     </div>}

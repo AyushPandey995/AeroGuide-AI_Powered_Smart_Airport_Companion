@@ -28,7 +28,8 @@ SEED_TABLES = (
 
 
 def initialize_database(engine: Engine, dataset_root: Path = DATASET_ROOT) -> None:
-    bundles = sorted(dataset_root.glob("*/dataset.json"))
+    single_bundle = dataset_root / "dataset.json"
+    bundles = [single_bundle] if single_bundle.is_file() else sorted(dataset_root.glob("*/dataset.json"))
     if not bundles:
         raise ValueError(f"No airport datasets found under {dataset_root}")
     Base.metadata.create_all(engine)

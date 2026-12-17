@@ -1,5 +1,6 @@
 import { formatFacilityTime, outcomeHeading } from '../services/facilitySearch.js'
 import FinderIcon from './FinderIcon.jsx'
+import { floorLabel } from '../services/floorLabel.js'
 
 function FacilityResultCard({ item, first, onNavigate, onDetails, disabled }) {
   return <li className={first ? 'facility-card nearest-card' : 'facility-card'}>
@@ -7,7 +8,7 @@ function FacilityResultCard({ item, first, onNavigate, onDetails, disabled }) {
     <div className="finder-result-main">
       <div>
         <h3>{item.facility_name}</h3>
-        <p className="muted">{item.category.name} · {item.terminal_name} · Level {item.floor_level}</p>
+        <p className="muted">{item.category.name} · {item.terminal_name} · {floorLabel(item.floor_level, item.floor_label)}</p>
       </div>
       <p className="finder-result-time"><strong>{formatFacilityTime(item.estimated_travel_time_seconds)}</strong>
         {item.total_distance_m != null && item.distance_status !== 'not_applicable' &&

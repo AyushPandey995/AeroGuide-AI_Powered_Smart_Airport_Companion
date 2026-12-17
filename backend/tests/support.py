@@ -17,8 +17,8 @@ DEMO_PATH = "/api/airports/bom/terminals/bom-t2/floors/bom-t2-l4"
 FIXTURE_DATASET = Path(__file__).parent / "fixtures" / "airports" / "fictional" / "dataset.json"
 
 SEED_COUNTS = {
-    "airports": 1, "terminals": 1, "floors": 1, "navigation_nodes": 51,
-    "navigation_edges": 99, "facility_categories": 28, "facilities": 41,
+    "airports": 2, "terminals": 2, "floors": 2, "navigation_nodes": 107,
+    "navigation_edges": 209, "facility_categories": 28, "facilities": 77,
     "emergency_contacts": 0, "airport_procedures": 0, "feedback_reports": 0,
 }
 

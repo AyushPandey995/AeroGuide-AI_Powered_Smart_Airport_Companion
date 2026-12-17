@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { facilityIcon } from './map/facilityIcons.js'
 import { facilityInformation, fallbackAlt, menuNotice } from '../data/facilities/catalogue.js'
+import { floorLabel } from '../services/floorLabel.js'
 
 const photos = import.meta.glob('../assets/facilities/*/*.webp', { eager: true, query: '?url', import: 'default' })
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -80,7 +81,7 @@ function FacilityMenu({ detail, appearance }) {
 }
 
 export default function FacilityDetailsPanel({ facility, onClose, onNavigate, onSetStart, canNavigate = true }) {
-  const { name, airportName, terminalName, floorLevel, category, categoryId, accessZone, checkpointRequired, verification } = facility
+  const { name, airportName, terminalName, floorLevel, floorName, category, categoryId, accessZone, checkpointRequired, verification } = facility
   const detail = facilityInformation(facility)
   const appearance = facilityIcon(categoryId)
   const mobile = useSyncExternalStore(subscribeToViewport, isMobile)
@@ -103,7 +104,7 @@ export default function FacilityDetailsPanel({ facility, onClose, onNavigate, on
         aria-label="Close location details" onClick={onClose}>×</button>
     </header>
     <div className="facility-details-body">
-      <p className="muted">{[airportName, terminalName, floorLevel != null && `Level ${floorLevel}`].filter(Boolean).join(' · ')}</p>
+      <p className="muted">{[airportName, terminalName, floorLabel(floorLevel, floorName)].filter(Boolean).join(' · ')}</p>
       <p>{detail.description}</p>
       {verification === 'illustrative' && <p className="muted">Academic demonstration facility</p>}
       {accessZone === 'screened' && <p className="warning-text">Screened area in the passenger simulation.</p>}

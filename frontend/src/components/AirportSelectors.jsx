@@ -1,4 +1,5 @@
 import StatusMessage from './StatusMessage.jsx'
+import { floorLabel } from '../services/floorLabel.js'
 
 export const airportLabel = (airport) => airport.iata_code
   ? `${airport.name} (${airport.iata_code})` : airport.name
@@ -20,6 +21,6 @@ export default function AirportSelectors({ airports, terminals, floors, airport,
   return <section className="catalog" aria-label="Airport and map selection">
     <CatalogSelect label="Airport" resource={airports} value={airport} labelFor={airportLabel} onChange={onAirport} />
     <CatalogSelect label="Terminal" resource={terminals} value={terminal} labelFor={(item) => item.name} onChange={onTerminal} />
-    <CatalogSelect label="Floor" resource={floors} value={floor} labelFor={(item) => `Level ${item.level}`} onChange={onFloor} />
+    <CatalogSelect label="Floor" resource={floors} value={floor} labelFor={(item) => floorLabel(item.level, item.label)} onChange={onFloor} />
   </section>
 }

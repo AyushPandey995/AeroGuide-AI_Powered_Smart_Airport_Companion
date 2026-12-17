@@ -221,7 +221,7 @@ class DatabaseTests(TemporaryDatabase):
         self.write_bundle(root, "bom", bom)
         with self.assertRaises(IntegrityError):
             initialize_database(self.engine, root)
-        self.assertEqual(self.table_counts(), SEED_COUNTS | {"facilities": 40})
+        self.assertEqual(self.table_counts(), SEED_COUNTS | {"facilities": SEED_COUNTS["facilities"] - 1})
         with Session(self.engine) as session:
             self.assertIsNone(session.get(Facility, facility_id))
 

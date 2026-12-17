@@ -206,7 +206,7 @@ export default function NavigationPage({ airports, airport, onAirport, handoff, 
         {selectedFacility && <FacilityDetailsPanel key={selectedFacility.key} facility={{
           id: selectedFacility.key, categoryId: selectedFacility.categoryId, name: selectedFacility.label,
           category: selectedFacility.category, description: selectedFacility.description, airportId: airportKey,
-          airportName: airport?.name, terminalName: terminal.name, floorLevel: floor.level,
+          airportName: airport?.name, terminalName: terminal.name, floorLevel: floor.level, floorName: floor.label,
           accessZone: selectedFacility.node.access_zone, verification: selectedFacility.verification,
         }} onClose={dismissFacility} onNavigate={() => planFromFacility('destination')}
           onSetStart={() => planFromFacility('start')} />}

@@ -52,4 +52,6 @@ def health_check(request: Request) -> dict[str, str]:
     return {"status": "ok", "database": "connected"}
 
 
-app = create_app(allow_insecure_auth_cookie=getenv("AEROGUIDE_LOCAL_HTTP_AUTH") == "1")
+# Keep the normal local database on Mumbai during the isolated Delhi review.
+app = create_app(dataset_root=DATASET_ROOT / "bom",
+                 allow_insecure_auth_cookie=getenv("AEROGUIDE_LOCAL_HTTP_AUTH") == "1")

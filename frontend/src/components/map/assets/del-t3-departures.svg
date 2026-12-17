@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Delhi Terminal 3 departures demonstration</title>
+  <desc id="desc">An original U-shaped academic terminal with two screened piers and a broad landside check-in hall.</desc>
+  <rect width="1600" height="1000" fill="#f5f7fa"/>
+  <path d="M125 93Q125 75 145 75H474Q495 75 495 96V452H1080V128Q1080 107 1100 107H1489Q1510 107 1510 130V598Q1510 631 1477 631H1198V640H1490Q1525 640 1525 675V897Q1525 931 1489 931H111Q75 931 75 897V675Q75 640 111 640H402V631H139Q105 631 105 597V477H125Z"
+        fill="#e2e9ef" stroke="#657a91" stroke-width="3"/>
+  <g id="walkable" fill="#ffffff">
+    <rect x="136" y="89" width="349" height="436"/>
+    <rect x="1093" y="121" width="404" height="404"/>
+    <rect x="118" y="467" width="1379" height="151"/>
+    <rect x="410" y="604" width="60" height="81"/>
+    <rect x="1130" y="604" width="60" height="81"/>
+    <rect x="90" y="654" width="1420" height="263"/>
+  </g>
+  <g id="solid-obstacles" fill="#e8eff6" stroke="#b8c8d7" stroke-width="2">
+    <rect x="151" y="185" width="39" height="192" rx="9"/>
+    <rect x="427" y="150" width="44" height="138" rx="9"/>
+    <rect x="1446" y="232" width="37" height="206" rx="9"/>
+    <rect x="1106" y="161" width="67" height="133" rx="9"/>
+    <rect x="486" y="551" width="56" height="40" rx="7"/>
+    <rect x="848" y="557" width="92" height="42" rx="7"/>
+    <rect x="115" y="681" width="69" height="55" rx="8"/>
+    <rect x="309" y="677" width="83" height="54" rx="8"/>
+    <rect x="485" y="670" width="213" height="54" rx="8"/>
+    <rect x="887" y="670" width="224" height="54" rx="8"/>
+    <rect x="479" y="852" width="134" height="44" rx="8"/>
+    <rect x="858" y="855" width="140" height="42" rx="8"/>
+  </g>
+  <g fill="#f6e5df" stroke="#c98472" stroke-width="2">
+    <rect x="410" y="619" width="60" height="34" rx="5"/>
+    <rect x="1130" y="619" width="60" height="34" rx="5"/>
+  </g>
+  <g fill="none" stroke="#c1d0df" stroke-width="2" stroke-linecap="round">
+    <path d="M164 98H453M1110 136H1477M145 499H257M1434 494H1475"/>
+    <path d="M115 751H1490M114 800H1490" stroke-dasharray="4 7"/>
+    <path d="M504 686H678M504 700H678M905 686H1092M905 700H1092"/>
+    <path d="M166 204V362M178 204V362M1459 250V418M1470 250V418"/>
+    <path d="M192 922H258M1337 922H1403" stroke="#397191" stroke-width="6"/>
+  </g>
+  <g fill="#173553" font-family="sans-serif">
+    <text x="74" y="35" font-size="12" font-weight="700" letter-spacing="2">AEROGUIDE FLOOR DIRECTORY · DEL</text>
+    <text x="74" y="62" font-size="23" font-weight="700">Terminal 3 · Departures demonstration area</text>
+    <text x="1518" y="58" text-anchor="end" font-size="12" font-weight="700" letter-spacing="2">ACADEMIC DEMONSTRATION</text>
+    <text x="305" y="117" text-anchor="middle" font-size="15" font-weight="700">WEST BOARDING PIER</text>
+    <text x="1291" y="155" text-anchor="middle" font-size="15" font-weight="700">EAST BOARDING PIER</text>
+    <text x="793" y="418" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="2">SCREENED CROSS-CONCOURSE</text>
+    <text x="793" y="441" text-anchor="middle" font-size="13">West and east piers connect here</text>
+    <text x="798" y="639" text-anchor="middle" font-size="13" fill="#97574c" letter-spacing="2">SIMULATED SCREENING BOUNDARY</text>
+    <text x="796" y="747" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="2">LANDSIDE · PUBLIC DEPARTURES SPINE</text>
+    <text x="545" y="879" text-anchor="middle" font-size="14">West check-in hall</text>
+    <text x="927" y="881" text-anchor="middle" font-size="14">East check-in hall</text>
+    <text x="225" y="956" text-anchor="middle" font-size="16" font-weight="700">West Entrance</text>
+    <text x="1370" y="956" text-anchor="middle" font-size="16" font-weight="700">East Entrance</text>
+  </g>
+</svg>

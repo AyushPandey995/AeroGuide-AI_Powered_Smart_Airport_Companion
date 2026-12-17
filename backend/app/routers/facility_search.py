@@ -54,6 +54,7 @@ class FacilityResult(BaseModel):
     terminal_name: str
     floor_id: str
     floor_level: int
+    floor_label: str
     estimated_travel_time_seconds: int
     total_distance_m: float | None
     distance_status: DistanceStatus
@@ -130,7 +131,7 @@ def nearest_facilities(airport_id: SearchId, payload: FacilitySearchRequest, ses
             facility_id=facility.id, facility_name=facility.name,
             category=CategoryResponse(id=facility.category_id, name=category_name), node_id=destination.id,
             terminal_id=destination.terminal_id, terminal_name=terminal_name,
-            floor_id=destination.floor_id, floor_level=destination.floor_level,
+            floor_id=destination.floor_id, floor_level=destination.floor_level, floor_label=destination.floor_label,
             estimated_travel_time_seconds=route.estimated_travel_time_seconds,
             total_distance_m=distance, distance_status=distance_status,
             checkpoint_required=any(edge.kind == "checkpoint" for edge in route.edges),
